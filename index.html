@@ -1106,8 +1106,10 @@
     let hasInitialRemotePullCompleted = false;
     let lastSyncHealthState = 'idle'; // 'idle' | 'synced' | 'error' | 'offline'
     let lastSyncErrorDetail = '';
+    let lastRemoteToastAt = 0;
+    let lastRemotePayloadJson = '';
     const DEFAULT_SYNC_ROOM = 'yohan-yuna-home';
-    const DEFAULT_SYNC_CONFIG_JSON = '{"databaseURL":"https://yohan-yuna-home-default-rtdb.firebaseio.com"}';
+    const DEFAULT_SYNC_CONFIG_JSON = '{"projectId":"yohan-yuna-treasure","databaseURL":"https://yohan-yuna-treasure-default-rtdb.firebaseio.com"}';
 
     function createDefaultData() {
       return {
@@ -1126,13 +1128,13 @@
             yohan: {
               id: 'yohan',
               name: '요한',
-              balance: 0,
+              balance: 500,
               transactions: []
             },
             yuna: {
               id: 'yuna',
               name: '유나',
-              balance: 0,
+              balance: 500,
               transactions: []
             }
           },
@@ -1176,13 +1178,15 @@
             }
             if (parsed.syncSettings && typeof parsed.syncSettings === 'object') {
               const hasExplicitDisconnected = parsed.syncSettings.connected === false;
+              const rawCfg = String(parsed.syncSettings.configJson || '').trim();
+              const isLegacyDefaultCfg = !rawCfg || rawCfg === '{"databaseURL":"https://yohan-yuna-home-default-rtdb.firebaseio.com"}';
               base.syncSettings = {
                 ...base.syncSettings,
                 ...parsed.syncSettings,
                 roomCode: String(parsed.syncSettings.roomCode || DEFAULT_SYNC_ROOM).trim() || DEFAULT_SYNC_ROOM,
                 configJson: hasExplicitDisconnected
-                  ? String(parsed.syncSettings.configJson || '').trim()
-                  : (String(parsed.syncSettings.configJson || DEFAULT_SYNC_CONFIG_JSON).trim() || DEFAULT_SYNC_CONFIG_JSON),
+                  ? rawCfg
+                  : (isLegacyDefaultCfg ? DEFAULT_SYNC_CONFIG_JSON : rawCfg),
                 connected: !hasExplicitDisconnected
               };
             }
@@ -1720,7 +1724,7 @@
     }
 
     function resolveSyncDatabaseUrl(configJsonStr) {
-      const fallbackUrl = 'https://yohan-yuna-home-default-rtdb.firebaseio.com';
+      const fallbackUrl = 'https://yohan-yuna-treasure-default-rtdb.firebaseio.com';
       const raw = String(configJsonStr || '').trim();
       if (!raw) return fallbackUrl;
       try {
@@ -1759,13 +1763,30 @@
 
     function applyRemotePayload(remoteData, { force = false, notify = false } = {}) {
       if (!remoteData || typeof remoteData !== 'object') return false;
-      const remoteTs = Number(remoteData.updatedAt) || 0;
-      const localTs = Number(appData.updatedAt) || 0;
-      const nextSig = getComparableDataSignature(remoteData);
-      if (!force && nextSig && nextSig === lastSyncedSignature) {
+      const incomingComparable = getComparableDataSignature(remoteData);
+      const localComparable = getComparableDataSignature(appData);
+      const isInitialPull = !hasInitialRemotePullCompleted;
+
+      // 이전 원격 스냅샷과 완전히 동일하면 아무 작업도 하지 않고 즉시 종료
+      if (!force && !isInitialPull && incomingComparable && incomingComparable === lastRemotePayloadJson) {
         return false;
       }
-      if (!force && remoteTs > 0 && localTs > 0 && remoteTs < localTs) {
+
+      const remoteTs = Number(remoteData.updatedAt) || 0;
+      const localTs = Number(appData.updatedAt) || 0;
+
+      // 내 로컬 상태와 이미 완전히 같으면 토스트나 화면 갱신을 띄우지 않고 스냅샷만 기록
+      if (incomingComparable && incomingComparable === localComparable) {
+        lastRemotePayloadJson = incomingComparable;
+        lastSyncedSignature = localComparable;
+        if (!appData.updatedAt && remoteTs > 0) {
+          appData.updatedAt = remoteTs;
+        }
+        return false;
+      }
+
+      if (!force && !isInitialPull && remoteTs > 0 && localTs > 0 && remoteTs < localTs) {
+        lastRemotePayloadJson = incomingComparable;
         return false;
       }
 
@@ -1778,29 +1799,51 @@
           appData.customConfig = remoteData.customConfig || null;
         }
         if (remoteData.ledger && typeof remoteData.ledger === 'object') {
+          const prevYohan = appData.ledger?.kids?.yohan || { id: 'yohan', name: '요한', balance: 500, transactions: [] };
+          const prevYuna = appData.ledger?.kids?.yuna || { id: 'yuna', name: '유나', balance: 500, transactions: [] };
+          const remYohan = remoteData.ledger.kids?.yohan || {};
+          const remYuna = remoteData.ledger.kids?.yuna || {};
+
           appData.ledger = {
             ...appData.ledger,
             ...remoteData.ledger,
+            isDiscountMode: Boolean(remoteData.ledger.isDiscountMode),
+            tickets: Array.isArray(remoteData.ledger.tickets) && remoteData.ledger.tickets.length > 0
+              ? remoteData.ledger.tickets
+              : appData.ledger.tickets,
+            fines: Array.isArray(remoteData.ledger.fines) && remoteData.ledger.fines.length > 0
+              ? remoteData.ledger.fines
+              : appData.ledger.fines,
             kids: {
               yohan: {
-                ...(appData.ledger?.kids?.yohan || {}),
-                ...(remoteData.ledger.kids?.yohan || {})
+                ...prevYohan,
+                ...remYohan,
+                balance: remYohan.balance !== undefined ? (Number(remYohan.balance) || 0) : (Number(prevYohan.balance) || 0),
+                transactions: Array.isArray(remYohan.transactions) ? remYohan.transactions : (Array.isArray(prevYohan.transactions) ? prevYohan.transactions : [])
               },
               yuna: {
-                ...(appData.ledger?.kids?.yuna || {}),
-                ...(remoteData.ledger.kids?.yuna || {})
+                ...prevYuna,
+                ...remYuna,
+                balance: remYuna.balance !== undefined ? (Number(remYuna.balance) || 0) : (Number(prevYuna.balance) || 0),
+                transactions: Array.isArray(remYuna.transactions) ? remYuna.transactions : (Array.isArray(prevYuna.transactions) ? prevYuna.transactions : [])
               }
             }
           };
         }
         if (remoteTs > 0) {
           appData.updatedAt = remoteTs;
+        } else if (!appData.updatedAt) {
+          appData.updatedAt = Date.now();
         }
-        lastSyncedSignature = getComparableDataSignature(appData);
+        const afterComparable = getComparableDataSignature(appData);
+        lastRemotePayloadJson = incomingComparable;
+        lastSyncedSignature = afterComparable;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         localStorage.setItem(LEGACY_LEDGER_KEY, JSON.stringify(appData.ledger));
         renderAll();
-        if (notify) {
+        const nowMs = Date.now();
+        if (notify && !isInitialPull && (nowMs - lastRemoteToastAt > 5000)) {
+          lastRemoteToastAt = nowMs;
           showToast('다른 기기의 최신 기록이 동기화되었어요!', 'info');
         }
         return true;
@@ -1858,7 +1901,9 @@
       if (!isApplyingRemoteSync) {
         appData.updatedAt = Date.now();
       }
-      lastSyncedSignature = getComparableDataSignature(appData);
+      const nextSig = getComparableDataSignature(appData);
+      lastSyncedSignature = nextSig;
+      lastRemotePayloadJson = nextSig;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         localStorage.setItem(LEGACY_LEDGER_KEY, JSON.stringify(appData.ledger));
@@ -1955,14 +2000,16 @@
           return { ok: false, applied: false, status: res.status, reason: `HTTP ${res.status}` };
         }
         const remoteData = await res.json();
-        hasInitialRemotePullCompleted = true;
+        const shouldForceFirstPull = !hasInitialRemotePullCompleted;
         lastSyncHealthState = 'synced';
         lastSyncErrorDetail = '';
         if (!remoteData || typeof remoteData !== 'object') {
+          hasInitialRemotePullCompleted = true;
           renderSectionVisibility();
           return { ok: true, empty: true, applied: false };
         }
-        const applied = applyRemotePayload(remoteData, { force: forceApply, notify: notifyOnUpdate });
+        const applied = applyRemotePayload(remoteData, { force: forceApply || shouldForceFirstPull, notify: notifyOnUpdate });
+        hasInitialRemotePullCompleted = true;
         renderSectionVisibility();
         return { ok: true, empty: false, applied, remoteData };
       } catch (err) {
@@ -1986,10 +2033,9 @@
         return;
       }
 
-      pullRemoteRoomSync({ notifyOnUpdate: false, forceApply: false }).then(() => {
+      pullRemoteRoomSync({ notifyOnUpdate: false, forceApply: true }).then((res) => {
         if (appData.syncSettings?.connected !== false && lastSyncHealthState === 'synced') {
-          const localTs = Number(appData.updatedAt) || 0;
-          if (localTs > 0) {
+          if (res?.empty) {
             pushRemoteRoomSync(appData);
           }
         }
@@ -2088,6 +2134,10 @@
     function showToast(message, type = 'info') {
       const box = document.getElementById('toastBox');
       if (!box) return;
+      const existingSame = Array.from(box.children).find(node => node.textContent === message);
+      if (existingSame) {
+        return;
+      }
       const el = document.createElement('div');
       const tone = type === 'success'
         ? 'bg-emerald-700 text-white'
