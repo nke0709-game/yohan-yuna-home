@@ -2794,6 +2794,20 @@
       renderTreasureMapModal();
     }
 
+    function adjustTreasureDayEnglishCount(dateKeyStr, itemId, delta) {
+      const st = ensureDayStateForDateKey(dateKeyStr, treasureMapKidId);
+      if (!st.englishCounts || typeof st.englishCounts !== 'object') st.englishCounts = {};
+      const prev = Math.max(0, Number(st.englishCounts[itemId]) || 0);
+      const next = Math.max(0, prev + Number(delta || 0));
+      st.englishCounts[itemId] = next;
+      recordActivityTouch(st, `eng_${itemId}`, next > 0);
+      syncEarnedPointsForDateToLedger(dateKeyStr, treasureMapKidId);
+      saveAppData();
+      playSound(next > prev ? 'coin_up' : 'uncheck');
+      renderAll();
+      renderTreasureMapModal();
+    }
+
     function adjustTreasureDayChoreCount(dateKeyStr, choreId, delta) {
       const st = ensureDayStateForDateKey(dateKeyStr, treasureMapKidId);
       if (!st.choresCounts || typeof st.choresCounts !== 'object') st.choresCounts = {};
