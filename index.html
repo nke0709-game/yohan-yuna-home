@@ -3023,6 +3023,8 @@
       const firebaseJson = (document.getElementById('settingFirebaseJsonInput').value || '').trim();
       localStorage.setItem(STORAGE_KEY_CLOUD, JSON.stringify({ room, firebaseJson, disabled: false }));
       setSyncUiState('checking', `연결 확인 중 (${room})`);
+      const badge = document.getElementById('settingsCloudBadge');
+      if (badge) badge.textContent = '연결 확인 중...';
       if (typeof window.initCloudSyncEngine === 'function') {
         window.initCloudSyncEngine();
       }
@@ -3089,7 +3091,7 @@
       if (cfg.disabled) {
         setSyncUiState('disconnected', '로컬 저장 중 (동기화 꺼짐)');
       } else {
-        setSyncUiState('disconnected', `로컬 저장 중 (동기화 미연결 · ${cfg.room || 'yohan-yuna-home'})`);
+        setSyncUiState('checking', `연결 확인 중 (${cfg.room || 'yohan-yuna-home'})`);
       }
       renderAll();
     });
@@ -3131,12 +3133,15 @@
           updatedAt: payload.updatedAt || Date.now(),
           payload
         });
-        await fetch(getRelayTopicUrl(room), {
+        const res = await fetch(getRelayTopicUrl(room), {
           method: 'POST',
           headers: { 'Title': 'sync', 'Cache': 'yes' },
           body: bodyStr
         });
-      } catch (e) {}
+        return !!res.ok;
+      } catch (e) {
+        return false;
+      }
     }
 
     async function pullFromPublicRelay(room) {
