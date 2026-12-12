@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="우리 집 홈" />
   <meta name="theme-color" content="#f43f5e" />
-  <link id="dynamicFavicon" rel="icon" type="image/png" sizes="512x512" href="./apple-touch-icon.png" />
-  <link id="dynamicAppleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <link id="dynamicAppleTouchIconLarge" rel="apple-touch-icon" sizes="512x512" href="./apple-touch-icon.png" />
+  <link id="dynamicFavicon" rel="icon" type="image/png" sizes="512x512" href="./apple-touch-icon.png?v=3" />
+  <link id="dynamicAppleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+  <link id="dynamicAppleTouchIconLarge" rel="apple-touch-icon" sizes="512x512" href="./apple-touch-icon.png?v=3" />
   <title>우리 집 홈</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -3129,13 +3129,71 @@
 
     function applyHomeScreenIcon() {
       try {
-        const iconUrl = './apple-touch-icon.png';
-        const fav = document.getElementById('dynamicFavicon');
-        const ati180 = document.getElementById('dynamicAppleTouchIcon');
-        const ati512 = document.getElementById('dynamicAppleTouchIconLarge');
-        if (fav) fav.href = iconUrl;
-        if (ati180) ati180.href = iconUrl;
-        if (ati512) ati512.href = iconUrl;
+        const svgMarkup = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+            <defs>
+              <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff1f2" />
+                <stop offset="50%" stop-color="#fefce8" />
+                <stop offset="100%" stop-color="#f0f9ff" />
+              </linearGradient>
+              <linearGradient id="roofCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fb7185" />
+                <stop offset="100%" stop-color="#f43f5e" />
+              </linearGradient>
+              <linearGradient id="mintBadge" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34d399" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#bgGrad)" />
+            <path d="M104 106 L112 126 L132 134 L112 142 L104 162 L96 142 L76 134 L96 126 Z" fill="#fbbf24" />
+            <circle cx="416" cy="112" r="14" fill="#fde047" />
+            <circle cx="436" cy="144" r="7" fill="#fb7185" />
+            <circle cx="88" cy="408" r="9" fill="#38bdf8" />
+            <rect x="96" y="220" width="320" height="196" rx="40" fill="#ffffff" stroke="#fecdd3" stroke-width="8" />
+            <rect x="132" y="256" width="64" height="64" rx="18" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="5" />
+            <line x1="164" y1="256" x2="164" y2="320" stroke="#7dd3fc" stroke-width="4" />
+            <line x1="132" y1="288" x2="196" y2="288" stroke="#7dd3fc" stroke-width="4" />
+            <rect x="316" y="256" width="64" height="64" rx="18" fill="#fef3c7" stroke="#fcd34d" stroke-width="5" />
+            <line x1="348" y1="256" x2="348" y2="320" stroke="#fcd34d" stroke-width="4" />
+            <line x1="316" y1="288" x2="380" y2="288" stroke="#fcd34d" stroke-width="4" />
+            <path d="M224 416 L224 334 A32 32 0 0 1 288 334 L288 416 Z" fill="#fff1f2" stroke="#fb7185" stroke-width="6" />
+            <circle cx="273" cy="374" r="6" fill="#f43f5e" />
+            <path d="M68 234 L256 88 L444 234" fill="none" stroke="url(#roofCoral)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M256 178 C256 178 228 158 228 140 C228 129 237 122 246 122 C251 122 254 125 256 128 C258 125 261 122 266 122 C275 122 284 129 284 140 C284 158 256 178 256 178 Z" fill="#ffffff" stroke="#fb7185" stroke-width="5" stroke-linejoin="round" />
+            <circle cx="404" cy="396" r="52" fill="url(#mintBadge)" stroke="#ffffff" stroke-width="8" />
+            <path d="M404 420 C404 420 380 403 380 387 C380 378 387 372 395 372 C399 372 402 374 404 377 C406 374 409 372 413 372 C421 372 428 378 428 387 C428 403 404 420 404 420 Z" fill="#ffffff" />
+          </svg>
+        `.trim();
+
+        const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, 512, 512);
+              const pngDataUrl = canvas.toDataURL('image/png');
+              const fav = document.getElementById('dynamicFavicon');
+              const ati180 = document.getElementById('dynamicAppleTouchIcon');
+              const ati512 = document.getElementById('dynamicAppleTouchIconLarge');
+              if (fav) fav.href = pngDataUrl;
+              if (ati180) ati180.href = pngDataUrl;
+              if (ati512) ati512.href = pngDataUrl;
+            }
+          } finally {
+            URL.revokeObjectURL(blobUrl);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(blobUrl);
+        };
+        img.src = blobUrl;
       } catch (e) {}
     }
 
