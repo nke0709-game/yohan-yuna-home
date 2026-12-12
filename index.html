@@ -3217,6 +3217,8 @@
     let fsDb = null;
     let fsDocRef = null;
     let fsUnsubscribe = null;
+    let rtdbPollTimer = null;
+    let activeMode = 'none'; // 'firestore' | 'rtdb' | 'none'
     let isRemoteApplying = false;
 
     const DEFAULT_FIREBASE_CONFIG = {
@@ -3246,33 +3248,103 @@
       return String(room || 'yohan-yuna-home').replace(/[.#$\[\]\/]/g, '_');
     }
 
+    function getRtdbUrl(config, room) {
+      const base = (config && config.databaseURL) ? config.databaseURL.replace(/\/$/, '') : 'https://yohan-yuna-home-default-rtdb.firebaseio.com';
+      return `${base}/rooms/${encodeURIComponent(sanitizeRoomPath(room))}.json`;
+    }
+
     window.stopCloudSyncEngine = function () {
       if (fsUnsubscribe) {
         try { fsUnsubscribe(); } catch (e) {}
       }
+      if (rtdbPollTimer) {
+        clearInterval(rtdbPollTimer);
+      }
       fsUnsubscribe = null;
       fsDocRef = null;
+      rtdbPollTimer = null;
+      activeMode = 'none';
     };
+
+    async function pushToRtdb(parsed, payload) {
+      const url = getRtdbUrl(parsed.config, parsed.room);
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payload, updatedAt: payload.updatedAt || Date.now() })
+      });
+      if (!res.ok) {
+        const errObj = new Error(`HTTP ${res.status}`);
+        errObj.status = res.status;
+        throw errObj;
+      }
+    }
+
+    async function startRtdbFallback(parsed) {
+      const badge = document.getElementById('settingsCloudBadge');
+      const url = getRtdbUrl(parsed.config, parsed.room);
+
+      const syncOnce = async (pushLocalIfNewer = false) => {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) {
+          const errObj = new Error(`HTTP ${res.status}`);
+          errObj.status = res.status;
+          throw errObj;
+        }
+        const remoteVal = await res.json();
+        const remotePayload = remoteVal && remoteVal.payload ? remoteVal.payload : null;
+        const localTs = Number((typeof appData !== 'undefined' && appData && appData.updatedAt) || 0);
+        const remoteTs = Number((remotePayload && remotePayload.updatedAt) || (remoteVal && remoteVal.updatedAt) || 0);
+
+        if (remotePayload && remoteTs > localTs && typeof window.applyRemoteAppData === 'function') {
+          isRemoteApplying = true;
+          try {
+            window.applyRemoteAppData(remotePayload);
+          } finally {
+            isRemoteApplying = false;
+          }
+        } else if (pushLocalIfNewer && typeof appData !== 'undefined' && appData && localTs > remoteTs) {
+          await pushToRtdb(parsed, appData);
+        }
+      };
+
+      await syncOnce(true);
+      activeMode = 'rtdb';
+      if (badge) badge.textContent = `연결됨 (${parsed.room})`;
+      if (typeof window.setSyncUiState === 'function') {
+        window.setSyncUiState('connected', `실시간 동기화 중 (${parsed.room})`);
+      }
+
+      rtdbPollTimer = setInterval(async () => {
+        try {
+          await syncOnce(false);
+        } catch (e) {
+          console.warn('RTDB 폴링 오류:', e);
+        }
+      }, 3500);
+    }
 
     window.pushToCloudSync = async function (payload) {
       if (isRemoteApplying) return;
       const parsed = getCloudConfigObject();
-      if (!parsed || parsed.disabled || !fsDocRef) return;
+      if (!parsed || parsed.disabled) return;
 
       const badge = document.getElementById('settingsCloudBadge');
       try {
-        await setDoc(fsDocRef, {
-          payload,
-          updatedAt: payload.updatedAt || Date.now()
-        });
+        if (activeMode === 'firestore' && fsDocRef) {
+          await setDoc(fsDocRef, { payload, updatedAt: payload.updatedAt || Date.now() });
+        } else {
+          await pushToRtdb(parsed, payload);
+          activeMode = 'rtdb';
+        }
         if (badge) badge.textContent = `연결됨 (${parsed.room})`;
         if (typeof window.setSyncUiState === 'function') {
           window.setSyncUiState('connected', `실시간 동기화 중 (${parsed.room})`);
         }
       } catch (err) {
-        console.warn('Firestore 저장 오류:', err);
-        const isPerm = err && (err.code === 'permission-denied' || String(err.message || '').includes('permission'));
-        if (badge) badge.textContent = isPerm ? 'Firestore 규칙 확인 필요' : '저장 오류 (로컬 저장)';
+        console.warn('클라우드 저장 오류:', err);
+        const isPerm = err && (err.status === 401 || err.status === 403 || err.code === 'permission-denied');
+        if (badge) badge.textContent = isPerm ? 'DB 규칙 확인 필요' : '저장 오류 (로컬 저장)';
         if (typeof window.setSyncUiState === 'function') {
           window.setSyncUiState('disconnected', isPerm ? `DB 권한 확인 필요 (${parsed.room})` : `동기화 연결 실패 (${parsed.room})`);
         }
@@ -3296,6 +3368,7 @@
         window.setSyncUiState('checking', `연결 확인 중 (${parsed.room})`);
       }
 
+      // 1차: Firestore 시도 -> 실패 시 2차: Realtime Database 자동 전환
       try {
         const app = getApps().length ? getApps()[0] : initializeApp(parsed.config);
         fsDb = getFirestore(app);
@@ -3323,6 +3396,7 @@
           await setDoc(fsDocRef, { payload: appData, updatedAt: appData.updatedAt || Date.now() });
         }
 
+        activeMode = 'firestore';
         fsUnsubscribe = onSnapshot(fsDocRef, (snapshot) => {
           if (!snapshot.exists()) return;
           const d = snapshot.data();
@@ -3339,25 +3413,28 @@
           if (typeof window.setSyncUiState === 'function') {
             window.setSyncUiState('connected', `실시간 동기화 중 (${parsed.room})`);
           }
-        }, (err) => {
-          console.warn('Firestore 구독 오류:', err);
-          const isPerm = err && (err.code === 'permission-denied' || String(err.message || '').includes('permission'));
-          if (badge) badge.textContent = isPerm ? 'Firestore 규칙 확인 필요' : '연결 실패 (로컬 저장)';
-          if (typeof window.setSyncUiState === 'function') {
-            window.setSyncUiState('disconnected', isPerm ? `DB 권한 확인 필요 (${parsed.room})` : `동기화 연결 실패 (${parsed.room})`);
-          }
+        }, async () => {
+          try {
+            await startRtdbFallback(parsed);
+          } catch (e2) {}
         });
 
         if (badge) badge.textContent = `연결됨 (${parsed.room})`;
         if (typeof window.setSyncUiState === 'function') {
           window.setSyncUiState('connected', `실시간 동기화 중 (${parsed.room})`);
         }
-      } catch (err) {
-        console.warn('Firestore 초기화 실패:', err);
-        const isPerm = err && (err.code === 'permission-denied' || String(err.message || '').includes('permission'));
-        if (badge) badge.textContent = isPerm ? 'Firestore 규칙 확인 필요' : '연결 실패 (로컬 저장)';
-        if (typeof window.setSyncUiState === 'function') {
-          window.setSyncUiState('disconnected', isPerm ? `DB 권한 확인 필요 (${parsed.room})` : `동기화 연결 실패 (${parsed.room})`);
+      } catch (fsErr) {
+        console.warn('Firestore 연결 불가, Realtime Database로 전환:', fsErr);
+        try {
+          await startRtdbFallback(parsed);
+        } catch (rtdbErr) {
+          console.warn('RTDB 연결 실패:', rtdbErr);
+          const isPerm = rtdbErr && (rtdbErr.status === 401 || rtdbErr.status === 403);
+          const detail = isPerm ? 'DB 권한 확인 필요' : `연결 실패 (${fsErr.code || rtdbErr.status || '오류'})`;
+          if (badge) badge.textContent = detail;
+          if (typeof window.setSyncUiState === 'function') {
+            window.setSyncUiState('disconnected', `${detail} (${parsed.room})`);
+          }
         }
       }
     };
