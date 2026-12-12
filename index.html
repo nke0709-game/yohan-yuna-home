@@ -72,9 +72,9 @@
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <h1 id="headerTitle" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">우리 집 홈</h1>
-            <span id="syncStatusPill" onclick="requestParentSettings()" title="클릭하여 동기화 설정 열기" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span id="syncStatusText">실시간 동기화 중 (yohan-yuna-home)</span>
+            <span id="syncStatusPill" onclick="requestParentSettings()" title="클릭하여 동기화 설정 열기" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="syncStatusText">로컬 저장 중 (동기화 미연결)</span>
             </span>
           </div>
           <p id="headerSubDate" class="text-xs text-slate-500 mt-0.5 truncate">2026년 12월 12일 토요일 · 주말(토·일) 모드 · 한자 포함</p>
@@ -1319,35 +1319,39 @@
 
       if (!isCurrentUnlocked) {
         sec.innerHTML = `
-          <div class="card-soft rounded-3xl p-6 sm:p-8 ${accentBorder} text-center space-y-5 max-w-xl mx-auto">
-            <div class="w-16 h-16 rounded-3xl bg-slate-50 border border-slate-200 flex items-center justify-center text-4xl mx-auto">
+          <div class="card-soft rounded-3xl p-8 sm:p-12 ${accentBorder} text-center space-y-8 max-w-5xl mx-auto my-2">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-slate-50 border-2 border-slate-200 flex items-center justify-center text-6xl sm:text-7xl mx-auto shadow-xs">
               🔒
             </div>
-            <div class="space-y-1.5">
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold border ${accentBadge}">우리 집 홈 · 보호 잠금</span>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">누구의 공간으로 들어갈까요?</h2>
-              <p class="text-xs sm:text-sm text-slate-500">자기 공간만 수정·저장할 수 있도록 비밀번호 확인 후 입장해요!</p>
+            <div class="space-y-3">
+              <span class="inline-block px-4 py-1.5 rounded-full text-sm sm:text-base font-extrabold border ${accentBadge}">우리 집 홈 · 보호 잠금</span>
+              <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">누구의 공간으로 들어갈까요?</h2>
+              <p class="text-base sm:text-lg text-slate-500">자기 공간만 수정·저장할 수 있도록 비밀번호 확인 후 입장해요!</p>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <button type="button" onclick="selectKidWithLock('yohan')" class="btn-press rounded-2xl border-2 border-sky-200 bg-sky-50/50 hover:bg-sky-100/70 p-4 flex items-center justify-between cursor-pointer">
-                <div class="flex items-center gap-3">
-                  <span class="text-2xl">👦</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 pt-3">
+              <button type="button" onclick="selectKidWithLock('yohan')" class="btn-press rounded-3xl border-2 border-sky-300 bg-sky-50/70 hover:bg-sky-100/90 p-7 sm:p-9 min-h-[148px] sm:min-h-[172px] flex items-center justify-between gap-4 cursor-pointer shadow-xs">
+                <div class="flex items-center gap-4 sm:gap-5">
+                  <div class="flex flex-col items-center gap-1.5 shrink-0">
+                    <span class="text-5xl sm:text-7xl leading-none">👦</span>
+                    <span class="px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-sm sm:text-base font-extrabold">요한</span>
+                  </div>
                   <div class="text-left">
-                    <div class="text-sm font-extrabold text-slate-900">요한 들어가기</div>
-                    <div class="text-[11px] font-bold text-sky-700">보유 ${Number(appData.kids.yohan.balance || 0).toLocaleString()}원</div>
+                    <div class="text-base sm:text-lg font-extrabold text-sky-700">보유 ${Number(appData.kids.yohan.balance || 0).toLocaleString()}원</div>
                   </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-sky-600 text-white text-xs font-extrabold">잠금 해제</span>
+                <span class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-sky-600 text-white text-sm sm:text-base font-extrabold shrink-0">잠금 해제</span>
               </button>
-              <button type="button" onclick="selectKidWithLock('yuna')" class="btn-press rounded-2xl border-2 border-rose-200 bg-rose-50/50 hover:bg-rose-100/70 p-4 flex items-center justify-between cursor-pointer">
-                <div class="flex items-center gap-3">
-                  <span class="text-2xl">👧</span>
+              <button type="button" onclick="selectKidWithLock('yuna')" class="btn-press rounded-3xl border-2 border-rose-300 bg-rose-50/70 hover:bg-rose-100/90 p-7 sm:p-9 min-h-[148px] sm:min-h-[172px] flex items-center justify-between gap-4 cursor-pointer shadow-xs">
+                <div class="flex items-center gap-4 sm:gap-5">
+                  <div class="flex flex-col items-center gap-1.5 shrink-0">
+                    <span class="text-5xl sm:text-7xl leading-none">👧</span>
+                    <span class="px-3 py-0.5 rounded-full bg-rose-100 text-rose-800 text-sm sm:text-base font-extrabold">유나</span>
+                  </div>
                   <div class="text-left">
-                    <div class="text-sm font-extrabold text-slate-900">유나 들어가기</div>
-                    <div class="text-[11px] font-bold text-rose-700">보유 ${Number(appData.kids.yuna.balance || 0).toLocaleString()}원</div>
+                    <div class="text-base sm:text-lg font-extrabold text-rose-700">보유 ${Number(appData.kids.yuna.balance || 0).toLocaleString()}원</div>
                   </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-rose-500 text-white text-xs font-extrabold">잠금 해제</span>
+                <span class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-rose-500 text-white text-sm sm:text-base font-extrabold shrink-0">잠금 해제</span>
               </button>
             </div>
           </div>
@@ -3002,27 +3006,60 @@
     function loadCloudCfg() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_CLOUD);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            room: (parsed.room || 'yohan-yuna-home').trim(),
+            firebaseJson: (parsed.firebaseJson || '').trim(),
+            disabled: !!parsed.disabled
+          };
+        }
       } catch (e) {}
-      return { room: 'yohan-yuna-home', firebaseJson: '' };
+      return { room: 'yohan-yuna-home', firebaseJson: '', disabled: false };
     }
 
     function connectCloudSyncFromSettings() {
       const room = (document.getElementById('settingSyncRoomInput').value || 'yohan-yuna-home').trim();
       const firebaseJson = (document.getElementById('settingFirebaseJsonInput').value || '').trim();
-      localStorage.setItem(STORAGE_KEY_CLOUD, JSON.stringify({ room, firebaseJson }));
-      document.getElementById('syncStatusText').textContent = `실시간 동기화 중 (${room})`;
+      localStorage.setItem(STORAGE_KEY_CLOUD, JSON.stringify({ room, firebaseJson, disabled: false }));
+      setSyncUiState('checking', `연결 확인 중 (${room})`);
       if (typeof window.initCloudSyncEngine === 'function') {
         window.initCloudSyncEngine();
       }
-      showToast(`방 코드 "${room}" 동기화 설정이 적용되었습니다!`);
+      showToast(`방 코드 "${room}" 동기화 연결을 확인하고 있어요.`);
     }
 
     function disconnectCloudSync() {
-      localStorage.removeItem(STORAGE_KEY_CLOUD);
-      document.getElementById('syncStatusText').textContent = '로컬 저장 중 (yohan-yuna-home)';
+      const cur = loadCloudCfg();
+      localStorage.setItem(STORAGE_KEY_CLOUD, JSON.stringify({ room: cur.room, firebaseJson: '', disabled: true }));
+      if (typeof window.stopCloudSyncEngine === 'function') {
+        window.stopCloudSyncEngine();
+      }
+      setSyncUiState('disconnected', '로컬 저장 중 (동기화 꺼짐)');
+      const badge = document.getElementById('settingsCloudBadge');
+      if (badge) badge.textContent = '동기화 꺼짐';
       showToast('클라우드 동기화 연결이 해제되었습니다.');
     }
+
+    function setSyncUiState(state, labelText) {
+      const pill = document.getElementById('syncStatusPill');
+      const dot = document.getElementById('syncStatusDot');
+      const textEl = document.getElementById('syncStatusText');
+      if (textEl && labelText) textEl.textContent = labelText;
+      if (!pill || !dot) return;
+      if (state === 'connected') {
+        pill.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      } else if (state === 'checking') {
+        pill.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500';
+      } else {
+        pill.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      }
+    }
+
+    window.setSyncUiState = setSyncUiState;
 
     window.applyRemoteAppData = function (remoteData) {
       if (!remoteData || !remoteData.kids) return;
@@ -3049,9 +3086,10 @@
     document.addEventListener('DOMContentLoaded', () => {
       appData = loadAppData();
       const cfg = loadCloudCfg();
-      const syncTextEl = document.getElementById('syncStatusText');
-      if (syncTextEl) {
-        syncTextEl.textContent = `실시간 동기화 중 (${cfg.room || 'yohan-yuna-home'})`;
+      if (cfg.disabled) {
+        setSyncUiState('disconnected', '로컬 저장 중 (동기화 꺼짐)');
+      } else {
+        setSyncUiState('disconnected', `로컬 저장 중 (동기화 미연결 · ${cfg.room || 'yohan-yuna-home'})`);
       }
       renderAll();
     });
@@ -3064,75 +3102,198 @@
 
     let db = null;
     let unsub = null;
+    let relayPollTimer = null;
     let isRemoteApplying = false;
 
     function getCloudConfigObject() {
       try {
         const saved = JSON.parse(localStorage.getItem('yohan_yuna_cloud_cfg_v1') || '{}');
+        if (saved.disabled) return { disabled: true, room: saved.room || 'yohan-yuna-home' };
         if (saved.firebaseJson) {
           return { config: JSON.parse(saved.firebaseJson), room: saved.room || 'yohan-yuna-home' };
         }
         if (typeof __firebase_config !== 'undefined' && __firebase_config) {
           return { config: JSON.parse(__firebase_config), room: saved.room || 'yohan-yuna-home' };
         }
+        return { usePublicRelay: true, room: saved.room || 'yohan-yuna-home' };
       } catch (e) {}
-      return null;
+      return { usePublicRelay: true, room: 'yohan-yuna-home' };
     }
 
-    window.pushToCloudSync = async function (payload) {
-      if (isRemoteApplying || !db) return;
+    function getRelayTopicUrl(room) {
+      const safeRoom = String(room || 'yohan-yuna-home').replace(/[^a-zA-Z0-9_-]/g, '_');
+      return `https://ntfy.sh/yohan_yuna_home_sync_v1_${safeRoom}`;
+    }
+
+    async function pushToPublicRelay(room, payload) {
       try {
-        const saved = JSON.parse(localStorage.getItem('yohan_yuna_cloud_cfg_v1') || '{}');
-        const room = saved.room || 'yohan-yuna-home';
-        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'yohan-yuna-home-app';
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'home_wallet_sync', room);
-        await setDoc(ref, { payload, updatedAt: payload.updatedAt || Date.now() }, { merge: true });
+        const bodyStr = JSON.stringify({
+          updatedAt: payload.updatedAt || Date.now(),
+          payload
+        });
+        await fetch(getRelayTopicUrl(room), {
+          method: 'POST',
+          headers: { 'Title': 'sync', 'Cache': 'yes' },
+          body: bodyStr
+        });
       } catch (e) {}
-    };
+    }
 
-    window.initCloudSyncEngine = async function () {
-      const parsed = getCloudConfigObject();
-      const badge = document.getElementById('settingsCloudBadge');
-      if (!parsed || !parsed.config) {
-        if (badge) badge.textContent = '로컬 저장 모드';
-        return;
-      }
+    async function pullFromPublicRelay(room) {
       try {
-        const app = getApps().length ? getApps()[0] : initializeApp(parsed.config);
-        const auth = getAuth(app);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        db = getFirestore(app);
-        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'yohan-yuna-home-app';
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'home_wallet_sync', parsed.room);
+        const res = await fetch(`${getRelayTopicUrl(room)}/json?poll=1&since=24h`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) return false;
+        const rawText = await res.text();
+        if (!rawText.trim()) return true;
+        const lines = rawText.trim().split('\n');
+        let newestPayload = null;
+        let newestTs = (typeof appData !== 'undefined' && appData) ? (appData.updatedAt || 0) : 0;
 
-        const snap = await getDoc(ref);
-        if (!snap.exists() && appData) {
-          await setDoc(ref, { payload: appData, updatedAt: appData.updatedAt || Date.now() });
+        for (const line of lines) {
+          try {
+            const evt = JSON.parse(line);
+            if (!evt || !evt.message) continue;
+            const parsedMsg = JSON.parse(evt.message);
+            if (parsedMsg && parsedMsg.payload && parsedMsg.payload.kids) {
+              const ts = Number(parsedMsg.updatedAt || parsedMsg.payload.updatedAt || 0);
+              if (ts > newestTs) {
+                newestTs = ts;
+                newestPayload = parsedMsg.payload;
+              }
+            }
+          } catch (innerErr) {}
         }
 
-        if (unsub) unsub();
-        unsub = onSnapshot(ref, (docSnap) => {
-          if (!docSnap.exists()) return;
-          const d = docSnap.data();
-          if (!d || !d.payload) return;
+        if (newestPayload && typeof window.applyRemoteAppData === 'function') {
           isRemoteApplying = true;
           try {
-            if (typeof window.applyRemoteAppData === 'function') {
-              window.applyRemoteAppData(d.payload);
-            }
+            window.applyRemoteAppData(newestPayload);
           } finally {
             isRemoteApplying = false;
           }
-        });
-
-        if (badge) badge.textContent = `연결됨 (${parsed.room})`;
+        }
+        return true;
       } catch (e) {
-        if (badge) badge.textContent = '연결 오류 (로컬 유지)';
+        return false;
       }
+    }
+
+    window.stopCloudSyncEngine = function () {
+      if (typeof unsub === 'function') {
+        try { unsub(); } catch (e) {}
+        unsub = null;
+      }
+      if (relayPollTimer) {
+        clearInterval(relayPollTimer);
+        relayPollTimer = null;
+      }
+    };
+
+    window.pushToCloudSync = async function (payload) {
+      if (isRemoteApplying) return;
+      const parsed = getCloudConfigObject();
+      if (!parsed || parsed.disabled) return;
+
+      if (db) {
+        try {
+          const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'yohan-yuna-home-app';
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'home_wallet_sync', parsed.room);
+          await setDoc(ref, { payload, updatedAt: payload.updatedAt || Date.now() }, { merge: true });
+          if (typeof window.setSyncUiState === 'function') {
+            window.setSyncUiState('connected', `실시간 동기화 중 (${parsed.room})`);
+          }
+          return;
+        } catch (e) {}
+      }
+
+      if (parsed.usePublicRelay) {
+        const sent = await pushToPublicRelay(parsed.room, payload);
+        if (sent && typeof window.setSyncUiState === 'function') {
+          window.setSyncUiState('connected', `실시간 동기화 중 (${parsed.room})`);
+        }
+      }
+    };
+
+    window.initCloudSyncEngine = async function () {
+      window.stopCloudSyncEngine();
+      const parsed = getCloudConfigObject();
+      const badge = document.getElementById('settingsCloudBadge');
+
+      if (!parsed || parsed.disabled) {
+        if (badge) badge.textContent = '동기화 꺼짐';
+        if (typeof window.setSyncUiState === 'function') {
+          window.setSyncUiState('disconnected', '로컬 저장 중 (동기화 꺼짐)');
+        }
+        return;
+      }
+
+      if (typeof window.setSyncUiState === 'function') {
+        window.setSyncUiState('checking', `연결 확인 중 (${parsed.room})`);
+      }
+
+      if (parsed.config) {
+        try {
+          const app = getApps().length ? getApps()[0] : initializeApp(parsed.config);
+          const auth = getAuth(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          db = getFirestore(app);
+          const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'yohan-yuna-home-app';
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'home_wallet_sync', parsed.room);
+
+          const snap = await getDoc(ref);
+          const remotePayload = snap.exists() ? snap.data()?.payload : null;
+          if (appData && (!remotePayload || (appData.updatedAt || 0) > (remotePayload.updatedAt || 0))) {
+            await setDoc(ref, { payload: appData, updatedAt: appData.updatedAt || Date.now() });
+          }
+
+          unsub = onSnapshot(ref, (docSnap) => {
+            if (!docSnap.exists()) return;
+            const d = docSnap.data();
+            if (!d || !d.payload) return;
+            isRemoteApplying = true;
+            try {
+              if (typeof window.applyRemoteAppData === 'function') {
+                window.applyRemoteAppData(d.payload);
+              }
+            } finally {
+              isRemoteApplying = false;
+            }
+          });
+
+          if (badge) badge.textContent = `연결됨 (${parsed.room})`;
+          if (typeof window.setSyncUiState === 'function') {
+            window.setSyncUiState('connected', `실시간 동기화 중 (${parsed.room})`);
+          }
+          return;
+        } catch (e) {}
+      }
+
+      const ok = await pullFromPublicRelay(parsed.room);
+      if (!ok) {
+        if (badge) badge.textContent = '미연결 (로컬 저장)';
+        if (typeof window.setSyncUiState === 'function') {
+          window.setSyncUiState('disconnected', `로컬 저장 중 (동기화 미연결 · ${parsed.room})`);
+        }
+        return;
+      }
+
+      if (typeof appData !== 'undefined' && appData) {
+        await pushToPublicRelay(parsed.room, appData);
+      }
+      if (badge) badge.textContent = `연결됨 (${parsed.room})`;
+      if (typeof window.setSyncUiState === 'function') {
+        window.setSyncUiState('connected', `실시간 동기화 중 (${parsed.room})`);
+      }
+
+      relayPollTimer = setInterval(() => {
+        pullFromPublicRelay(parsed.room);
+      }, 3000);
     };
 
     window.addEventListener('DOMContentLoaded', () => {
