@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="warmBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe4e6" />
+      <stop offset="48%" stop-color="#fef9c3" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="roofCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185" />
+      <stop offset="100%" stop-color="#f43f5e" />
+    </linearGradient>
+    <linearGradient id="mintBadge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#be123c" flood-opacity="0.14" />
+    </filter>
+  </defs>
+
+  <!-- 둥근 앱 배경 -->
+  <rect width="512" height="512" rx="118" fill="url(#warmBg)" />
+
+  <!-- 장식용 반짝이 별들 -->
+  <path d="M104 106 L112 126 L132 134 L112 142 L104 162 L96 142 L76 134 L96 126 Z" fill="#fbbf24" />
+  <circle cx="416" cy="112" r="14" fill="#fde047" />
+  <circle cx="436" cy="144" r="7" fill="#fb7185" />
+  <circle cx="88" cy="408" r="9" fill="#38bdf8" />
+
+  <!-- 우리 집 본체 (그림자 포함) -->
+  <g filter="url(#softShadow)">
+    <rect x="96" y="220" width="320" height="196" rx="40" fill="#ffffff" stroke="#fecdd3" stroke-width="8" />
+    <!-- 아늑한 창문 두 개 -->
+    <rect x="132" y="256" width="64" height="64" rx="18" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="5" />
+    <line x1="164" y1="256" x2="164" y2="320" stroke="#7dd3fc" stroke-width="4" />
+    <line x1="132" y1="288" x2="196" y2="288" stroke="#7dd3fc" stroke-width="4" />
+
+    <rect x="316" y="256" width="64" height="64" rx="18" fill="#fef3c7" stroke="#fcd34d" stroke-width="5" />
+    <line x1="348" y1="256" x2="348" y2="320" stroke="#fcd34d" stroke-width="4" />
+    <line x1="316" y1="288" x2="380" y2="288" stroke="#fcd34d" stroke-width="4" />
+
+    <!-- 중앙 둥근 문 & 하트 손잡이 -->
+    <path d="M224 416 L224 334 A32 32 0 0 1 288 334 L288 416 Z" fill="#fff1f2" stroke="#fb7185" stroke-width="6" />
+    <circle cx="273" cy="374" r="6" fill="#f43f5e" />
+
+    <!-- 코랄 지붕 -->
+    <path d="M68 234 L256 88 L444 234" fill="none" stroke="url(#roofCoral)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- 지붕 위 작은 하트 엠블럼 -->
+    <path d="M256 178 C256 178 228 158 228 140 C228 129 237 122 246 122 C251 122 254 125 256 128 C258 125 261 122 266 122 C275 122 284 129 284 140 C284 158 256 178 256 178 Z" fill="#ffffff" stroke="#fb7185" stroke-width="5" stroke-linejoin="round" />
+  </g>
+
+  <!-- 오른쪽 아래 민트 포인트 배지 -->
+  <g filter="url(#softShadow)">
+    <circle cx="404" cy="396" r="52" fill="url(#mintBadge)" stroke="#ffffff" stroke-width="8" />
+    <path d="M404 420 C404 420 380 403 380 387 C380 378 387 372 395 372 C399 372 402 374 404 377 C406 374 409 372 413 372 C421 372 428 378 428 387 C428 403 404 420 404 420 Z" fill="#ffffff" />
+  </g>
+</svg>

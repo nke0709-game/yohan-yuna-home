@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>우리 집 홈 · 요한·유나 학습 및 포인트 가계부</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="우리 집 홈" />
+  <meta name="theme-color" content="#f43f5e" />
+  <link id="dynamicFavicon" rel="icon" type="image/png" sizes="512x512" href="./apple-touch-icon.png" />
+  <link id="dynamicAppleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link id="dynamicAppleTouchIconLarge" rel="apple-touch-icon" sizes="512x512" href="./apple-touch-icon.png" />
+  <title>우리 집 홈</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1255,9 +1263,9 @@
       const kid = appData.kids[currentKid];
       const titleMap = {
         hub: '우리 집 홈',
-        study: '오늘의 학습 & 보상',
-        ledger: `${kid.name} 포인트 가계부`,
-        treasure: '우리들의 월간 보물 확인'
+        study: '우리 집 홈 · 오늘의 학습',
+        ledger: `우리 집 홈 · ${kid.name} 가계부`,
+        treasure: '우리 집 홈 · 월간 보물'
       };
       document.getElementById('headerTitle').textContent = titleMap[currentView] || '우리 집 홈';
       document.getElementById('headerSubDate').textContent = formatKoreanDateHeader(new Date());
@@ -2964,10 +2972,60 @@
         playChime('tap');
         renderAll();
         showToast(`${kid.name}의 오늘 기록이 초기화되었습니다.`);
-      }
     }
+  }
 
-    // 백업 / 복원
+  function applyRemoteAppData(remotePayload) {
+    if (!remotePayload || !remotePayload.kids || !remotePayload.kids.yohan || !remotePayload.kids.yuna) {
+      return;
+    }
+    const localTs = Number((appData && appData.updatedAt) || 0);
+    const remoteTs = Number(remotePayload.updatedAt || 0);
+    if (remoteTs <= localTs) return;
+
+    appData = remotePayload;
+    ensureCatalog(appData);
+    ['yohan', 'yuna'].forEach(kidId => {
+      const kid = appData.kids[kidId];
+      if (!kid.days) kid.days = {};
+      if (!kid.draftDays) kid.draftDays = {};
+      if (!Array.isArray(kid.transactions)) kid.transactions = [];
+      if (!Array.isArray(kid.draftTransactions)) kid.draftTransactions = [];
+    });
+    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+    renderAll();
+  }
+
+  function renderAll() {
+    if (!appData || !appData.kids || !appData.kids.yohan || !appData.kids.yuna) {
+      appData = loadAppData();
+    }
+    ensureCatalog(appData);
+
+    renderHeaderAndTabs();
+
+    const hubEl = document.getElementById('hubSection');
+    const studyEl = document.getElementById('studySection');
+    const ledgerEl = document.getElementById('ledgerSection');
+    const treasureEl = document.getElementById('treasureSection');
+
+    if (hubEl) hubEl.classList.toggle('hidden', currentView !== 'hub');
+    if (studyEl) studyEl.classList.toggle('hidden', currentView !== 'study');
+    if (ledgerEl) ledgerEl.classList.toggle('hidden', currentView !== 'ledger');
+    if (treasureEl) treasureEl.classList.toggle('hidden', currentView !== 'treasure');
+
+    if (currentView === 'hub') {
+      renderHubSection();
+    } else if (currentView === 'study') {
+      renderStudySection();
+    } else if (currentView === 'ledger') {
+      renderLedgerSection();
+    } else if (currentView === 'treasure') {
+      renderTreasureSection();
+    }
+  }
+
+  // 백업 / 복원
     function exportBackupJson() {
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3047,45 +3105,44 @@
       const pill = document.getElementById('syncStatusPill');
       const dot = document.getElementById('syncStatusDot');
       const textEl = document.getElementById('syncStatusText');
-      if (textEl && labelText) textEl.textContent = labelText;
-      if (!pill || !dot) return;
-      if (state === 'connected') {
-        pill.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-      } else if (state === 'checking') {
-        pill.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200';
-        dot.className = 'w-2 h-2 rounded-full bg-sky-500';
-      } else {
-        pill.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      if (pill) {
+        if (state === 'connected') {
+          pill.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        } else if (state === 'checking') {
+          pill.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200';
+        } else {
+          pill.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+        }
       }
+      if (dot) {
+        if (state === 'connected') {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        } else if (state === 'checking') {
+          dot.className = 'w-2 h-2 rounded-full bg-sky-500';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        }
+      }
+      if (textEl && labelText) {
+        textEl.textContent = labelText;
+      }
+      window.setSyncUiState = setSyncUiState;
     }
 
-    window.setSyncUiState = setSyncUiState;
+    function applyHomeScreenIcon() {
+    try {
+      const iconUrl = './apple-touch-icon.png';
+      const fav = document.getElementById('dynamicFavicon');
+      const ati180 = document.getElementById('dynamicAppleTouchIcon');
+      const ati512 = document.getElementById('dynamicAppleTouchIconLarge');
+      if (fav) fav.href = iconUrl;
+      if (ati180) ati180.href = iconUrl;
+      if (ati512) ati512.href = iconUrl;
+    } catch (e) {}
+  }
 
-    window.applyRemoteAppData = function (remoteData) {
-      if (!remoteData || !remoteData.kids) return;
-      if ((remoteData.updatedAt || 0) <= (appData.updatedAt || 0)) return;
-      appData = remoteData;
-      ensureCatalog(appData);
-      localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
-      renderAll();
-    };
-
-    function renderAll() {
-      renderHeaderAndTabs();
-      document.getElementById('hubSection').classList.toggle('hidden', currentView !== 'hub');
-      document.getElementById('studySection').classList.toggle('hidden', currentView !== 'study');
-      document.getElementById('ledgerSection').classList.toggle('hidden', currentView !== 'ledger');
-      document.getElementById('treasureSection').classList.toggle('hidden', currentView !== 'treasure');
-
-      if (currentView === 'hub') renderHubSection();
-      else if (currentView === 'study') renderStudySection();
-      else if (currentView === 'ledger') renderLedgerSection();
-      else if (currentView === 'treasure') renderTreasureSection();
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', () => {
+      applyHomeScreenIcon();
       appData = loadAppData();
       const cfg = loadCloudCfg();
       if (cfg.disabled) {
@@ -3117,9 +3174,33 @@
         if (typeof __firebase_config !== 'undefined' && __firebase_config) {
           return { config: JSON.parse(__firebase_config), room: saved.room || 'yohan-yuna-home' };
         }
-        return { usePublicRelay: true, room: saved.room || 'yohan-yuna-home' };
+        return {
+          config: {
+            apiKey: "AIzaSyC6pgkeJzLH5Q-JBlO542JSsnNWNgH6YUA",
+            authDomain: "yohan-yuna-home.firebaseapp.com",
+            databaseURL: "https://yohan-yuna-home-default-rtdb.firebaseio.com",
+            projectId: "yohan-yuna-home",
+            storageBucket: "yohan-yuna-home.firebasestorage.app",
+            messagingSenderId: "430261069892",
+            appId: "1:430261069892:web:95ff5e686ee6aa5d2a3411",
+            measurementId: "G-Q4DMS6LZ13"
+          },
+          room: saved.room || 'yohan-yuna-home'
+        };
       } catch (e) {}
-      return { usePublicRelay: true, room: 'yohan-yuna-home' };
+      return {
+        config: {
+          apiKey: "AIzaSyC6pgkeJzLH5Q-JBlO542JSsnNWNgH6YUA",
+          authDomain: "yohan-yuna-home.firebaseapp.com",
+          databaseURL: "https://yohan-yuna-home-default-rtdb.firebaseio.com",
+          projectId: "yohan-yuna-home",
+          storageBucket: "yohan-yuna-home.firebasestorage.app",
+          messagingSenderId: "430261069892",
+          appId: "1:430261069892:web:95ff5e686ee6aa5d2a3411",
+          measurementId: "G-Q4DMS6LZ13"
+        },
+        room: 'yohan-yuna-home'
+      };
     }
 
     function getRelayTopicUrl(room) {
@@ -3127,62 +3208,78 @@
       return `https://ntfy.sh/yohan_yuna_home_sync_v1_${safeRoom}`;
     }
 
+    function getRelayCandidates(room) {
+      const safeRoom = String(room || 'yohan-yuna-home').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const topic = `yohan_yuna_home_sync_v1_${safeRoom}`;
+      return [
+        `https://ntfy.sh/${topic}`,
+        `https://ntfy.sh/${topic}_alt`,
+        `https://ntfy.sh/${topic}_v2`
+      ];
+    }
+
     async function pushToPublicRelay(room, payload) {
-      try {
-        const bodyStr = JSON.stringify({
-          updatedAt: payload.updatedAt || Date.now(),
-          payload
-        });
-        const res = await fetch(getRelayTopicUrl(room), {
-          method: 'POST',
-          headers: { 'Title': 'sync', 'Cache': 'yes' },
-          body: bodyStr
-        });
-        return !!res.ok;
-      } catch (e) {
-        return false;
+      const bodyStr = JSON.stringify({
+        updatedAt: payload.updatedAt || Date.now(),
+        payload
+      });
+      for (const endpoint of getRelayCandidates(room)) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Title': 'sync', 'Cache': 'yes' },
+            body: bodyStr
+          });
+          if (res.ok) return true;
+        } catch (e) {}
       }
+      return false;
     }
 
     async function pullFromPublicRelay(room) {
-      try {
-        const res = await fetch(`${getRelayTopicUrl(room)}/json?poll=1&since=24h`, {
-          cache: 'no-store'
-        });
-        if (!res.ok) return false;
-        const rawText = await res.text();
-        if (!rawText.trim()) return true;
-        const lines = rawText.trim().split('\n');
-        let newestPayload = null;
-        let newestTs = (typeof appData !== 'undefined' && appData) ? (appData.updatedAt || 0) : 0;
+      let newestPayload = null;
+      let newestTs = (typeof appData !== 'undefined' && appData) ? (appData.updatedAt || 0) : 0;
+      let anyReachable = false;
 
-        for (const line of lines) {
-          try {
-            const evt = JSON.parse(line);
-            if (!evt || !evt.message) continue;
-            const parsedMsg = JSON.parse(evt.message);
-            if (parsedMsg && parsedMsg.payload && parsedMsg.payload.kids) {
-              const ts = Number(parsedMsg.updatedAt || parsedMsg.payload.updatedAt || 0);
-              if (ts > newestTs) {
-                newestTs = ts;
-                newestPayload = parsedMsg.payload;
+      for (const endpoint of getRelayCandidates(room)) {
+        try {
+          const res = await fetch(`${endpoint}/json?poll=1&since=24h`, {
+            cache: 'no-store'
+          });
+          if (!res.ok) continue;
+          anyReachable = true;
+          const rawText = await res.text();
+          if (!rawText.trim()) continue;
+          const lines = rawText.trim().split('\n');
+
+          for (const line of lines) {
+            try {
+              const evt = JSON.parse(line);
+              if (!evt || !evt.message) continue;
+              const parsedMsg = JSON.parse(evt.message);
+              if (parsedMsg && parsedMsg.payload && parsedMsg.payload.kids) {
+                const ts = Number(parsedMsg.updatedAt || parsedMsg.payload.updatedAt || 0);
+                if (ts > newestTs) {
+                  newestTs = ts;
+                  newestPayload = parsedMsg.payload;
+                }
               }
-            }
-          } catch (innerErr) {}
-        }
-
-        if (newestPayload && typeof window.applyRemoteAppData === 'function') {
-          isRemoteApplying = true;
-          try {
-            window.applyRemoteAppData(newestPayload);
-          } finally {
-            isRemoteApplying = false;
+            } catch (innerErr) {}
           }
-        }
-        return true;
-      } catch (e) {
-        return false;
+        } catch (e) {}
       }
+
+      if (!anyReachable) return false;
+
+      if (newestPayload && typeof window.applyRemoteAppData === 'function') {
+        isRemoteApplying = true;
+        try {
+          window.applyRemoteAppData(newestPayload);
+        } finally {
+          isRemoteApplying = false;
+        }
+      }
+      return true;
     }
 
     window.stopCloudSyncEngine = function () {
@@ -3296,8 +3393,19 @@
         window.setSyncUiState('connected', `실시간 동기화 중 (${parsed.room})`);
       }
 
-      relayPollTimer = setInterval(() => {
-        pullFromPublicRelay(parsed.room);
+      relayPollTimer = setInterval(async () => {
+        const alive = await pullFromPublicRelay(parsed.room);
+        if (alive) {
+          if (badge) badge.textContent = `연결됨 (${parsed.room})`;
+          if (typeof window.setSyncUiState === 'function') {
+            window.setSyncUiState('connected', `실시간 동기화 중 (${parsed.room})`);
+          }
+        } else {
+          if (badge) badge.textContent = '미연결 (로컬 저장)';
+          if (typeof window.setSyncUiState === 'function') {
+            window.setSyncUiState('disconnected', `로컬 저장 중 (동기화 미연결 · ${parsed.room})`);
+          }
+        }
       }, 3000);
     };
 
