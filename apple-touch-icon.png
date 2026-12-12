@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="warmBg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffe4e6" />
-      <stop offset="48%" stop-color="#fef9c3" />
-      <stop offset="100%" stop-color="#dbeafe" />
+      <stop offset="45%" stop-color="#fef9c3" />
+      <stop offset="100%" stop-color="#e0f2fe" />
     </linearGradient>
     <linearGradient id="roofCoral" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#fb7185" />
@@ -14,12 +14,12 @@
       <stop offset="100%" stop-color="#10b981" />
     </linearGradient>
     <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#be123c" flood-opacity="0.14" />
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.1" />
     </filter>
   </defs>
 
-  <!-- 둥근 앱 배경 -->
-  <rect width="512" height="512" rx="118" fill="url(#warmBg)" />
+  <!-- 둥근 앱 아이콘 배경 -->
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#bgGrad)" />
 
   <!-- 장식용 반짝이 별들 -->
   <path d="M104 106 L112 126 L132 134 L112 142 L104 162 L96 142 L76 134 L96 126 Z" fill="#fbbf24" />

@@ -74,8 +74,8 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-xl shrink-0">
-          👶
+        <div class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 overflow-hidden flex items-center justify-center shrink-0">
+          <img src="./apple-touch-icon.png" alt="우리 집 홈 아이콘" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" class="w-full h-full object-cover" /><span style="display:none;" class="text-xl leading-none">🏡</span>
         </div>
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
@@ -1333,15 +1333,14 @@
             </div>
             <div class="space-y-3">
               <span class="inline-block px-4 py-1.5 rounded-full text-sm sm:text-base font-extrabold border ${accentBadge}">우리 집 홈 · 보호 잠금</span>
-              <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">누구의 공간으로 들어갈까요?</h2>
+              <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">오늘 누구로 시작할까요?</h2>
               <p class="text-base sm:text-lg text-slate-500">자기 공간만 수정·저장할 수 있도록 비밀번호 확인 후 입장해요!</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 pt-3">
               <button type="button" onclick="selectKidWithLock('yohan')" class="btn-press rounded-3xl border-2 border-sky-300 bg-sky-50/70 hover:bg-sky-100/90 p-7 sm:p-9 min-h-[148px] sm:min-h-[172px] flex items-center justify-between gap-4 cursor-pointer shadow-xs">
                 <div class="flex items-center gap-4 sm:gap-5">
                   <div class="flex flex-col items-center gap-1.5 shrink-0">
-                    <span class="text-5xl sm:text-7xl leading-none">👦</span>
-                    <span class="px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-sm sm:text-base font-extrabold">요한</span>
+                    <span class="px-3.5 py-1 rounded-full bg-sky-100 text-sky-800 text-lg sm:text-xl font-extrabold">요한</span>
                   </div>
                   <div class="text-left">
                     <div class="text-base sm:text-lg font-extrabold text-sky-700">보유 ${Number(appData.kids.yohan.balance || 0).toLocaleString()}원</div>
@@ -1352,8 +1351,7 @@
               <button type="button" onclick="selectKidWithLock('yuna')" class="btn-press rounded-3xl border-2 border-rose-300 bg-rose-50/70 hover:bg-rose-100/90 p-7 sm:p-9 min-h-[148px] sm:min-h-[172px] flex items-center justify-between gap-4 cursor-pointer shadow-xs">
                 <div class="flex items-center gap-4 sm:gap-5">
                   <div class="flex flex-col items-center gap-1.5 shrink-0">
-                    <span class="text-5xl sm:text-7xl leading-none">👧</span>
-                    <span class="px-3 py-0.5 rounded-full bg-rose-100 text-rose-800 text-sm sm:text-base font-extrabold">유나</span>
+                    <span class="px-3.5 py-1 rounded-full bg-rose-100 text-rose-800 text-lg sm:text-xl font-extrabold">유나</span>
                   </div>
                   <div class="text-left">
                     <div class="text-base sm:text-lg font-extrabold text-rose-700">보유 ${Number(appData.kids.yuna.balance || 0).toLocaleString()}원</div>
@@ -2972,60 +2970,60 @@
         playChime('tap');
         renderAll();
         showToast(`${kid.name}의 오늘 기록이 초기화되었습니다.`);
+      }
     }
-  }
 
-  function applyRemoteAppData(remotePayload) {
-    if (!remotePayload || !remotePayload.kids || !remotePayload.kids.yohan || !remotePayload.kids.yuna) {
-      return;
+    function applyRemoteAppData(remotePayload) {
+      if (!remotePayload || !remotePayload.kids || !remotePayload.kids.yohan || !remotePayload.kids.yuna) {
+        return;
+      }
+      const localTs = Number((appData && appData.updatedAt) || 0);
+      const remoteTs = Number(remotePayload.updatedAt || 0);
+      if (remoteTs <= localTs) return;
+
+      appData = remotePayload;
+      ensureCatalog(appData);
+      ['yohan', 'yuna'].forEach(kidId => {
+        const kid = appData.kids[kidId];
+        if (!kid.days) kid.days = {};
+        if (!kid.draftDays) kid.draftDays = {};
+        if (!Array.isArray(kid.transactions)) kid.transactions = [];
+        if (!Array.isArray(kid.draftTransactions)) kid.draftTransactions = [];
+      });
+      localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+      renderAll();
     }
-    const localTs = Number((appData && appData.updatedAt) || 0);
-    const remoteTs = Number(remotePayload.updatedAt || 0);
-    if (remoteTs <= localTs) return;
 
-    appData = remotePayload;
-    ensureCatalog(appData);
-    ['yohan', 'yuna'].forEach(kidId => {
-      const kid = appData.kids[kidId];
-      if (!kid.days) kid.days = {};
-      if (!kid.draftDays) kid.draftDays = {};
-      if (!Array.isArray(kid.transactions)) kid.transactions = [];
-      if (!Array.isArray(kid.draftTransactions)) kid.draftTransactions = [];
-    });
-    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
-    renderAll();
-  }
+    function renderAll() {
+      if (!appData || !appData.kids || !appData.kids.yohan || !appData.kids.yuna) {
+        appData = loadAppData();
+      }
+      ensureCatalog(appData);
 
-  function renderAll() {
-    if (!appData || !appData.kids || !appData.kids.yohan || !appData.kids.yuna) {
-      appData = loadAppData();
+      renderHeaderAndTabs();
+
+      const hubEl = document.getElementById('hubSection');
+      const studyEl = document.getElementById('studySection');
+      const ledgerEl = document.getElementById('ledgerSection');
+      const treasureEl = document.getElementById('treasureSection');
+
+      if (hubEl) hubEl.classList.toggle('hidden', currentView !== 'hub');
+      if (studyEl) studyEl.classList.toggle('hidden', currentView !== 'study');
+      if (ledgerEl) ledgerEl.classList.toggle('hidden', currentView !== 'ledger');
+      if (treasureEl) treasureEl.classList.toggle('hidden', currentView !== 'treasure');
+
+      if (currentView === 'hub') {
+        renderHubSection();
+      } else if (currentView === 'study') {
+        renderStudySection();
+      } else if (currentView === 'ledger') {
+        renderLedgerSection();
+      } else if (currentView === 'treasure') {
+        renderTreasureSection();
+      }
     }
-    ensureCatalog(appData);
 
-    renderHeaderAndTabs();
-
-    const hubEl = document.getElementById('hubSection');
-    const studyEl = document.getElementById('studySection');
-    const ledgerEl = document.getElementById('ledgerSection');
-    const treasureEl = document.getElementById('treasureSection');
-
-    if (hubEl) hubEl.classList.toggle('hidden', currentView !== 'hub');
-    if (studyEl) studyEl.classList.toggle('hidden', currentView !== 'study');
-    if (ledgerEl) ledgerEl.classList.toggle('hidden', currentView !== 'ledger');
-    if (treasureEl) treasureEl.classList.toggle('hidden', currentView !== 'treasure');
-
-    if (currentView === 'hub') {
-      renderHubSection();
-    } else if (currentView === 'study') {
-      renderStudySection();
-    } else if (currentView === 'ledger') {
-      renderLedgerSection();
-    } else if (currentView === 'treasure') {
-      renderTreasureSection();
-    }
-  }
-
-  // 백업 / 복원
+    // 백업 / 복원
     function exportBackupJson() {
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3130,18 +3128,18 @@
     }
 
     function applyHomeScreenIcon() {
-    try {
-      const iconUrl = './apple-touch-icon.png';
-      const fav = document.getElementById('dynamicFavicon');
-      const ati180 = document.getElementById('dynamicAppleTouchIcon');
-      const ati512 = document.getElementById('dynamicAppleTouchIconLarge');
-      if (fav) fav.href = iconUrl;
-      if (ati180) ati180.href = iconUrl;
-      if (ati512) ati512.href = iconUrl;
-    } catch (e) {}
-  }
+      try {
+        const iconUrl = './apple-touch-icon.png';
+        const fav = document.getElementById('dynamicFavicon');
+        const ati180 = document.getElementById('dynamicAppleTouchIcon');
+        const ati512 = document.getElementById('dynamicAppleTouchIconLarge');
+        if (fav) fav.href = iconUrl;
+        if (ati180) ati180.href = iconUrl;
+        if (ati512) ati512.href = iconUrl;
+      } catch (e) {}
+    }
 
-  document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', () => {
       applyHomeScreenIcon();
       appData = loadAppData();
       const cfg = loadCloudCfg();
@@ -3201,11 +3199,6 @@
         },
         room: 'yohan-yuna-home'
       };
-    }
-
-    function getRelayTopicUrl(room) {
-      const safeRoom = String(room || 'yohan-yuna-home').replace(/[^a-zA-Z0-9_-]/g, '_');
-      return `https://ntfy.sh/yohan_yuna_home_sync_v1_${safeRoom}`;
     }
 
     function getRelayCandidates(room) {
