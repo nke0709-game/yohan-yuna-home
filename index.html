@@ -1183,77 +1183,431 @@
       const el = document.getElementById('hubSection');
       const yohan = appData.kids.yohan;
       const yuna = appData.kids.yuna;
-      const todayKey = getTodayKey();
-
-      const yohanRec = getDayRecord('yohan', todayKey);
-      const yunaRec = getDayRecord('yuna', todayKey);
-      const yohanBd = calcDayBreakdown('yohan', todayKey);
-      const yunaBd = calcDayBreakdown('yuna', todayKey);
-
-      const renderKidCard = (kid, rec, bd, isYohan) => {
-        const badgeClass = isYohan
-          ? 'bg-sky-100 text-sky-800 border-sky-200'
-          : 'bg-rose-100 text-rose-800 border-rose-200';
-        const btnClass = isYohan
-          ? 'bg-sky-600 hover:bg-sky-700 text-white'
-          : 'bg-rose-500 hover:bg-rose-600 text-white';
-        const cardBorder = isYohan ? 'border-sky-200' : 'border-rose-200';
-        const isUnlocked = !!unlockedKids[kid.id];
-        const savedEarn = rec.saved ? Number(rec.savedTotal || 0) : 0;
-
-        return `
-          <div class="card-soft rounded-3xl border-2 ${cardBorder} p-5 sm:p-6 flex flex-col justify-between gap-5">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${badgeClass}">
-                  ${escapeHtml(kid.emoji)} ${escapeHtml(kid.name)}
-                </span>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${isUnlocked ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
-                  ${isUnlocked ? '🔓 잠금 해제됨' : '🔒 보호 잠금'}
-                </span>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-slate-400">현재 보유 포인트</div>
-                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">${formatWon(kid.balance)}</div>
-              </div>
-              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs flex items-center justify-between">
-                <span class="font-bold text-slate-500">오늘 저장된 학습 보물</span>
-                <span class="font-extrabold ${isYohan ? 'text-sky-600' : 'text-rose-500'}">+${formatWon(savedEarn)}</span>
-              </div>
-              ${bd.grandTotal !== savedEarn ? `
-                <div class="text-[11px] font-extrabold text-amber-600">
-                  체크 중인 예정 금액: +${formatWon(bd.grandTotal)}
-                </div>
-              ` : ''}
-            </div>
-
-            <button type="button" onclick="selectKidWithLock('${kid.id}')" class="btn-press w-full py-3.5 px-4 rounded-2xl text-sm font-extrabold cursor-pointer ${btnClass}">
-              ${isUnlocked ? `${escapeHtml(kid.name)} 공간 열기 →` : `${escapeHtml(kid.name)} 잠금 해제`}
-            </button>
-          </div>
-        `;
-      };
 
       el.innerHTML = `
-        <div class="card-soft rounded-3xl p-6 sm:p-8 border-sky-200 space-y-6">
-          <div class="text-center space-y-2">
-            <div class="w-16 h-16 rounded-3xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center text-3xl mx-auto">
-              🔒
+        <div class="rounded-3xl border border-sky-200 bg-white px-5 py-9 sm:px-10 sm:py-12 shadow-xs">
+          <div class="max-w-3xl mx-auto flex flex-col items-center text-center space-y-4">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl border border-slate-200 bg-slate-50/70 flex items-center justify-center shadow-2xs">
+              <span class="text-4xl sm:text-5xl">🔒</span>
             </div>
-            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-sky-50 text-sky-700 border border-sky-200">
+
+            <div class="inline-flex items-center px-3.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-xs font-extrabold text-sky-800">
               우리 집 홈 · 보호 잠금
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              오늘 누구로 시작할까요?
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500">
-              자기 공간만 수정·저장할 수 있도록 비밀번호 확인 후 입장해요!
-            </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">오늘 누구로 시작할까요?</h2>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium">자기 공간만 수정·저장할 수 있도록 비밀번호 확인 후 입장해요!</p>
+            </div>
+
+            <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+              <div onclick="selectKidWithLock('yohan')" class="btn-press rounded-2xl border border-sky-300 bg-sky-50/35 hover:bg-sky-50/70 px-5 py-6 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="px-3 py-1 rounded-xl bg-sky-100 text-sky-800 text-sm font-extrabold shrink-0">요한</span>
+                  <span class="text-sm sm:text-base font-extrabold text-sky-900 truncate">보유 ${formatWon(yohan.balance)}</span>
+                </div>
+                <span class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shrink-0 shadow-2xs">
+                  ${unlockedKids.yohan ? '입장하기' : '잠금 해제'}
+                </span>
+              </div>
+
+              <div onclick="selectKidWithLock('yuna')" class="btn-press rounded-2xl border border-rose-300 bg-rose-50/35 hover:bg-rose-50/70 px-5 py-6 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="px-3 py-1 rounded-xl bg-rose-100 text-rose-800 text-sm font-extrabold shrink-0">유나</span>
+                  <span class="text-sm sm:text-base font-extrabold text-rose-900 truncate">보유 ${formatWon(yuna.balance)}</span>
+                </div>
+                <span class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-extrabold shrink-0 shadow-2xs">
+                  ${unlockedKids.yuna ? '입장하기' : '잠금 해제'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudySection() {
+      const el = document.getElementById('studySection');
+      const todayKey = getTodayKey();
+      const rec = getDayRecord(currentKid, todayKey);
+      const breakdown = calcDayBreakdown(currentKid, todayKey);
+      const isYohan = currentKid === 'yohan';
+      const accentBg = isYohan ? 'bg-sky-600 hover:bg-sky-700' : 'bg-rose-500 hover:bg-rose-600';
+      const accentText = isYohan ? 'text-sky-600' : 'text-rose-500';
+      const checkClass = isYohan ? 'checked-yohan' : 'checked-yuna';
+      const todayDayName = DAY_LABELS[parseDateKey(todayKey).getDay()];
+
+      const basicItems = getBasicItemsForKidAndDate(currentKid, todayKey);
+
+      const basicCardsHtml = basicItems.map((item) => {
+        if (item.isMathPicker && currentKid === 'yuna') {
+          let totalMathCount = 0;
+          const pickedLabels = [];
+          appData.catalog.yunaMathOptions.forEach((opt) => {
+            const cnt = Number(rec.yunaMathCounts[opt.id] || 0);
+            if (cnt > 0) {
+              totalMathCount += cnt;
+              pickedLabels.push(`${opt.emoji} ${opt.title} ×${cnt}`);
+            }
+          });
+          const checked = totalMathCount > 0;
+          return `
+            <div onclick="openYunaMathPicker('${todayKey}')" class="btn-press rounded-2xl border ${checked ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-white'} px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(item.emoji)}</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-slate-900">${escapeHtml(item.title)}</div>
+                  <div class="text-xs font-extrabold ${checked ? 'text-rose-600' : 'text-sky-600'} truncate">
+                    ${checked ? `${escapeHtml(pickedLabels.join(', '))} (+${formatWon(totalMathCount * 100)})` : '+100원 · 눌러서 고르기'}
+                  </div>
+                </div>
+              </div>
+              <span class="check-square ${checked ? checkClass : ''}">${checked ? '✓' : ''}</span>
+            </div>
+          `;
+        }
+
+        if (item.multiCount) {
+          const cnt = Number(rec.basicCounts[item.id] || (rec.basicDone[item.id] ? 1 : 0));
+          const checked = cnt > 0;
+          return `
+            <div class="rounded-2xl border ${checked ? (isYohan ? 'border-sky-400 bg-sky-50/40' : 'border-rose-400 bg-rose-50/40') : 'border-slate-200 bg-white'} px-4 py-3.5 flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(item.emoji)}</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(item.title)}</div>
+                  <div class="text-xs font-extrabold ${accentText}">+${formatWon(item.reward)} / 회</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="adjustBasicCount('${item.id}', -1)" class="btn-press w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 cursor-pointer">-</button>
+                <span class="w-6 text-center text-xs font-extrabold ${checked ? accentText : 'text-slate-600'}">${cnt}</span>
+                <button type="button" onclick="adjustBasicCount('${item.id}', 1)" class="btn-press w-8 h-8 rounded-lg ${accentBg} font-extrabold text-white cursor-pointer">+</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const checked = !!rec.basicDone[item.id];
+        return `
+          <button type="button" onclick="toggleBasicItem('${item.id}')" class="btn-press w-full text-left rounded-2xl border ${checked ? (isYohan ? 'border-sky-400 bg-sky-50/40' : 'border-rose-400 bg-rose-50/40') : 'border-slate-200 bg-white'} px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(item.emoji)}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(item.title)}</div>
+                <div class="text-xs font-extrabold ${accentText}">+${formatWon(item.reward)}</div>
+              </div>
+            </div>
+            <span class="check-square ${checked ? checkClass : ''}">${checked ? '✓' : ''}</span>
+          </button>
+        `;
+      }).join('');
+
+      const englishCardsHtml = appData.catalog.englishItems.map((item) => {
+        const cnt = Number(rec.englishCounts[item.id] || 0);
+        return `
+          <div class="rounded-2xl border ${cnt > 0 ? 'border-indigo-300 bg-indigo-50/30' : 'border-slate-200 bg-white'} px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(item.emoji)}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(item.title)}</div>
+                <div class="text-xs font-extrabold text-indigo-600">+${formatWon(item.reward)} / ${escapeHtml(item.unitLabel || '회')}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="adjustEnglishCount('${item.id}', -1)" class="btn-press w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 cursor-pointer">-</button>
+              <span class="w-5 text-center text-sm font-extrabold ${cnt > 0 ? 'text-indigo-700' : 'text-slate-700'}">${cnt}</span>
+              <button type="button" onclick="adjustEnglishCount('${item.id}', 1)" class="btn-press w-8 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 font-extrabold text-white cursor-pointer">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      let choreDoneCount = 0;
+      appData.catalog.chores.forEach((item) => {
+        if (Number(rec.choreCounts[item.id] || 0) > 0) choreDoneCount++;
+      });
+
+      const choresHtml = appData.catalog.chores.map((item) => {
+        const cnt = Number(rec.choreCounts[item.id] || 0);
+        if (item.multi) {
+          return `
+            <div class="rounded-2xl border ${cnt > 0 ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg">${escapeHtml(item.emoji)}</span>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(item.title)}</div>
+                  <div class="text-[11px] font-bold text-emerald-700">+${formatWon(item.reward)} / 회</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="adjustChoreCount('${item.id}', -1)" class="btn-press w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 cursor-pointer">-</button>
+                <span class="w-6 text-center text-xs font-extrabold ${cnt > 0 ? 'text-emerald-700' : 'text-slate-500'}">${cnt}</span>
+                <button type="button" onclick="adjustChoreCount('${item.id}', 1)" class="btn-press w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 font-extrabold text-white cursor-pointer">+</button>
+              </div>
+            </div>
+          `;
+        }
+        const checked = cnt > 0;
+        return `
+          <button type="button" onclick="toggleChoreSingle('${item.id}')" class="btn-press w-full text-left rounded-2xl border ${checked ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3 flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="check-square ${checked ? 'checked-green' : ''}">${checked ? '✓' : ''}</span>
+              <span class="text-lg">${escapeHtml(item.emoji)}</span>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(item.title)}</span>
+            </div>
+            <span class="text-xs font-extrabold ${checked ? 'text-emerald-700' : 'text-slate-400'} shrink-0">+${formatWon(item.reward)}</span>
+          </button>
+        `;
+      }).join('');
+
+      let bonusDoneCount = 0;
+      appData.catalog.bonusMissions.forEach((item) => {
+        if (Number(rec.bonusCounts[item.id] || 0) > 0) bonusDoneCount++;
+      });
+
+      const bonusUnit = Number(appData.catalog.bonusUnitPrice || 200);
+
+      if (studySubView === 'chores') {
+        const choreGridHtml = appData.catalog.chores.map((item, idx) => {
+          const num = item.num || (idx + 1);
+          const cnt = Number(rec.choreCounts[item.id] || 0);
+          const active = cnt > 0;
+          if (item.multi) {
+            return `
+              <div class="rounded-2xl border ${active ? 'border-emerald-400 bg-emerald-50/35' : 'border-slate-200 bg-white'} p-4 flex flex-col justify-between gap-4 min-h-[154px]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-extrabold text-emerald-700">${num}번 · 횟수 곱하기</span>
+                  <span class="text-xs font-extrabold text-emerald-600">+${formatWon(item.reward)}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(item.emoji)}</div>
+                  <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.title)}</div>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-[11px] font-bold text-slate-400">횟수 선택</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="adjustChoreCount('${item.id}', -1)" class="btn-press w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 cursor-pointer">-</button>
+                    <span class="w-5 text-center text-sm font-extrabold ${active ? 'text-emerald-700' : 'text-slate-700'}">${cnt}</span>
+                    <button type="button" onclick="adjustChoreCount('${item.id}', 1)" class="btn-press w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 font-extrabold text-white cursor-pointer">+</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <button type="button" onclick="toggleChoreSingle('${item.id}')" class="btn-press text-left rounded-2xl border ${active ? 'border-emerald-400 bg-emerald-50/35' : 'border-slate-200 bg-white'} p-4 flex flex-col justify-between gap-4 min-h-[154px] cursor-pointer">
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px] font-extrabold text-slate-600">${num}번 미션</span>
+                <span class="text-xs font-extrabold text-emerald-600">+${formatWon(item.reward)}</span>
+              </div>
+              <div class="flex items-center gap-3 w-full">
+                <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(item.emoji)}</div>
+                <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.title)}</div>
+              </div>
+              <div class="flex items-center justify-between pt-1 w-full">
+                <span class="text-[11px] font-bold text-slate-400">터치해서 완료</span>
+                <span class="check-square ${active ? 'checked-green' : ''}">${active ? '✓' : ''}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        el.innerHTML = `
+          <div class="rounded-3xl border-2 border-emerald-300 bg-white p-5 sm:p-7 space-y-6 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onclick="closeMissionSubView()" class="btn-press px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 flex items-center gap-1.5 cursor-pointer">
+                <span>←</span>
+                <span>뒤로가기</span>
+              </button>
+              <span class="px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-800">
+                집안 돌보기 (미션 1)
+              </span>
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <div class="text-[10px] font-bold text-slate-400">미션 합계</div>
+                  <div class="text-sm sm:text-base font-extrabold text-emerald-600">${formatWon(breakdown.choreTotal)}</div>
+                </div>
+                <button type="button" onclick="saveTodayStudyRecord()" class="btn-press px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                  <span>💾</span>
+                  <span>저장</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-center space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-extrabold text-amber-800">
+                <span>🏡</span>
+                <span>우리 집을 반짝반짝하게!</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">집안 돌보기 (미션 1)</h2>
+              <p class="text-xs text-slate-500">완료한 집안일을 선택하고 저장 버튼을 눌러주세요!</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              ${choreGridHtml}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (studySubView === 'bonus') {
+        const bonusGridHtml = appData.catalog.bonusMissions.map((item, idx) => {
+          const num = item.num || (idx + 1);
+          const cnt = Number(rec.bonusCounts[item.id] || 0);
+          const active = cnt > 0;
+          const cleanTitle = String(item.title || '').replace(/^\d+\.\s*/, '');
+          return `
+            <div class="rounded-2xl border ${active ? 'border-teal-400 bg-teal-50/35' : 'border-slate-200 bg-white'} p-4 flex flex-col justify-between gap-4 min-h-[154px]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-cyan-50 border border-cyan-200 text-[11px] font-extrabold text-teal-700">${num}번 · 횟수 곱하기</span>
+                <span class="text-xs font-extrabold text-teal-600">+${formatWon(bonusUnit)}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(item.emoji)}</div>
+                <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(cleanTitle)}</div>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] font-bold text-slate-400">횟수 선택</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="adjustBonusCount('${item.id}', -1)" class="btn-press w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 cursor-pointer">-</button>
+                  <span class="w-5 text-center text-sm font-extrabold ${active ? 'text-teal-700' : 'text-slate-700'}">${cnt}</span>
+                  <button type="button" onclick="adjustBonusCount('${item.id}', 1)" class="btn-press w-8 h-8 rounded-full bg-teal-600 hover:bg-teal-700 font-extrabold text-white cursor-pointer">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        el.innerHTML = `
+          <div class="rounded-3xl border-2 border-cyan-300 bg-white p-5 sm:p-7 space-y-6 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onclick="closeMissionSubView()" class="btn-press px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 flex items-center gap-1.5 cursor-pointer">
+                <span>←</span>
+                <span>뒤로가기</span>
+              </button>
+              <span class="px-3.5 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-xs font-extrabold text-teal-800">
+                오늘의 미션 고르기 (미션 2)
+              </span>
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <div class="text-[10px] font-bold text-slate-400">미션 합계</div>
+                  <div class="text-sm sm:text-base font-extrabold text-teal-600">${formatWon(breakdown.bonusTotal)}</div>
+                </div>
+                <button type="button" onclick="saveTodayStudyRecord()" class="btn-press px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                  <span>💾</span>
+                  <span>저장</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-center space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-xs font-extrabold text-teal-800">
+                <span>🎯</span>
+                <span>오늘의 재미있는 도전!</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">오늘의 미션 고르기 (미션 2)</h2>
+              <p class="text-xs text-slate-500">완료한 미션 횟수를 선택하고 저장 버튼을 눌러주세요!</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              ${bonusGridHtml}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      el.innerHTML = `
+        <!-- 1. 오늘의 기본 학습 -->
+        <div class="card-soft rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span>📚</span>
+                <span>오늘의 기본 학습</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">${todayDayName}요일에 해야 할 기본 학습이에요. 체크 후 저장 버튼을 눌러주세요!</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-sm font-extrabold text-indigo-600">+${formatWon(breakdown.basicTotal)}</span>
+              <button type="button" onclick="saveTodayStudyRecord()" class="btn-press px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                <span>💾</span>
+                <span>저장</span>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${basicCardsHtml}
+          </div>
+        </div>
+
+        <!-- 2. 영어 노출 활동 -->
+        <div class="card-soft rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span>🎧</span>
+                <span>영어 노출 활동</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">읽은 권수나 시청·따라 읽기 횟수를 + 버튼으로 기록하고 저장해 주세요!</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-sm font-extrabold text-indigo-600">+${formatWon(breakdown.englishTotal)}</span>
+              <button type="button" onclick="saveTodayStudyRecord()" class="btn-press px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                <span>💾</span>
+                <span>저장</span>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${englishCardsHtml}
+          </div>
+        </div>
+
+        <!-- 3. 집안 돌보기 (미션 1) & 오늘의 미션 고르기 (미션 2) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+          <div class="rounded-3xl border-2 border-emerald-200 bg-white p-5 space-y-3.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-2xl shrink-0">🏡</div>
+                <div class="min-w-0">
+                  <h3 class="text-base font-extrabold text-slate-900">집안 돌보기 (미션 1)</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">완료 ${choreDoneCount}개 · 합계 <span class="font-extrabold text-emerald-700">+${formatWon(breakdown.choreTotal)}</span></p>
+                </div>
+              </div>
+              <button type="button" onclick="saveTodayStudyRecord()" class="btn-press px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer">
+                <span>💾</span>
+                <span>저장</span>
+              </button>
+            </div>
+
+            <button type="button" onclick="openMissionSubView('chores')" class="btn-press w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>🏡</span>
+              <span>집안 돌보기 미션 ${appData.catalog.chores.length}개 펼쳐서 선택하기 →</span>
+            </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            ${renderKidCard(yohan, yohanRec, yohanBd, true)}
-            ${renderKidCard(yuna, yunaRec, yunaBd, false)}
+          <div class="rounded-3xl border-2 border-cyan-200 bg-white p-5 space-y-3.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-2xl shrink-0">🎯</div>
+                <div class="min-w-0">
+                  <h3 class="text-base font-extrabold text-slate-900">오늘의 미션 고르기 (미션 2)</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">완료 ${bonusDoneCount}개 · 합계 <span class="font-extrabold text-teal-700">+${formatWon(breakdown.bonusTotal)}</span></p>
+                </div>
+              </div>
+              <button type="button" onclick="saveTodayStudyRecord()" class="btn-press px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer">
+                <span>💾</span>
+                <span>저장</span>
+              </button>
+            </div>
+
+            <button type="button" onclick="openMissionSubView('bonus')" class="btn-press w-full py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>🎯</span>
+              <span>오늘의 미션 ${appData.catalog.bonusMissions.length}개 펼쳐서 선택하기 →</span>
+            </button>
           </div>
         </div>
       `;
