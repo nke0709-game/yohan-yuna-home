@@ -284,34 +284,34 @@
       <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white">
         <div>
           <h3 class="text-base sm:text-lg font-extrabold">⚙️ 엄마 전용 설정</h3>
-          <p class="text-xs text-slate-300 mt-0.5">요일별 기본 학습, 금액, 이모티콘 아이콘, 실시간 동기화 및 비밀번호를 관리해요</p>
+          <p class="text-xs text-slate-300 mt-0.5">요일별 기본 학습, 금액, 이모티콘 아이콘, 외부 클라우드 저장 및 비밀번호를 관리해요</p>
         </div>
         <button type="button" onclick="closeModal('parentSettingsModal')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="p-5 sm:p-6 max-h-[78vh] overflow-y-auto space-y-6">
-        <!-- 클라우드 실시간 동기화 설정 -->
+        <!-- 클라우드 자동 저장 설정 -->
         <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 class="text-sm font-extrabold text-emerald-950">☁️ 기기 간 실시간 동기화</h4>
-              <p class="text-xs text-emerald-800 mt-0.5">같은 방 코드를 입력하면 휴대폰·태블릿·PC에서 실시간으로 동기화됩니다.</p>
+              <h4 class="text-sm font-extrabold text-emerald-950">☁️ 아이폰 미니 용량 절약 · 외부 클라우드 자동 저장</h4>
+              <p class="text-xs text-emerald-800 mt-0.5">기기 내부 용량을 차지하지 않도록 외부 Firebase 클라우드에 자동으로 안전하게 저장됩니다.</p>
             </div>
-            <span id="settingsCloudBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">연결 대기</span>
+            <span id="settingsCloudBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">연결 확인 중</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">우리 집 방 코드</label>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">우리 집 저장 방 코드</label>
               <input id="settingSyncRoomInput" type="text" placeholder="yohan-yuna-home" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold outline-none" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Firebase 웹앱 설정 JSON (선택 · 환경 기본값 없을 때 입력)</label>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Firebase 웹앱 설정 JSON (선택 · 기본 클라우드 자동 연결됨)</label>
               <input id="settingFirebaseJsonInput" type="text" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono outline-none" />
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="connectCloudSyncFromSettings()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">동기화 연결 / 방 코드 적용</button>
-            <button type="button" onclick="disconnectCloudSync()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">연결 해제</button>
+            <button type="button" onclick="connectCloudSyncFromSettings()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">클라우드 저장 연결 / 방 코드 적용</button>
+            <button type="button" onclick="disconnectCloudSync()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">클라우드 연결 끄기</button>
           </div>
         </div>
 
@@ -438,14 +438,14 @@
 
     const DEFAULT_BASIC_YOHAN = [
       { id: 'hanja', emoji: '🀄', title: '한자 하기', reward: 100, days: [0, 2, 4, 5, 6] },
-      { id: 'teacher_math', emoji: '🧑‍🏫', title: '영어 제임스 숙제', reward: 100, days: [0, 1, 2, 3, 4, 5, 6], multiCount: true },
+      { id: 'teacher_math', emoji: '🧑‍🏫', title: '영어 제임스 숙제', reward: 100, days: [1, 3], multiCount: true },
       { id: 'korean', emoji: '🇰🇷', title: '국어 하기', reward: 100, days: [1, 3] },
       { id: 'kkaebong', emoji: '📐', title: '왕수학 할당량 하기', reward: 100, days: [0, 1, 2, 3, 4, 5, 6] }
     ];
 
     const DEFAULT_BASIC_YUNA = [
       { id: 'hanja', emoji: '🀄', title: '한자 하기', reward: 100, days: [0, 2, 4, 5, 6] },
-      { id: 'teacher_math', emoji: '🧑‍🏫', title: '영어 제임스 숙제', reward: 100, days: [0, 1, 2, 3, 4, 5, 6], multiCount: true },
+      { id: 'teacher_math', emoji: '🧑‍🏫', title: '영어 제임스 숙제', reward: 100, days: [1, 3], multiCount: true },
       { id: 'korean', emoji: '🇰🇷', title: '국어 하기', reward: 100, days: [1, 3] },
       { id: 'math_pick1', emoji: '🧩', title: '수학 활동 골라 하기', reward: 100, days: [0, 1, 2, 3, 4, 5, 6], isMathPicker: true }
     ];
@@ -589,7 +589,6 @@
       return JSON.parse(JSON.stringify(obj));
     }
 
-    // 아이패드 홈 화면 512x512 PNG 아이콘 자동 생성 및 연결
     function applyHomeScreenIcon() {
       try {
         const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
@@ -785,7 +784,6 @@
       if (!Array.isArray(data.catalog.basicYuna) || data.catalog.basicYuna.length === 0) {
         data.catalog.basicYuna = deepClone(DEFAULT_BASIC_YUNA);
       }
-      // 한 번만 구버전 매일 기본값([0,1,2,3,4,5,6])이던 유나 한자를 월·수 제외([0,2,4,5,6])로 보정하고 이후 엄마 설정 요일은 절대 덮어쓰지 않음
       if (!data.catalog.yunaHanjaWedMonFixed) {
         data.catalog.basicYuna = data.catalog.basicYuna.map((item) => {
           if (item.id === 'hanja' && Array.isArray(item.days) && item.days.length === 7) {
@@ -798,11 +796,14 @@
       ['basicYohan', 'basicYuna'].forEach((key) => {
         data.catalog[key] = data.catalog[key].map((item) => {
           if (item.id === 'teacher_math' || (item.title && item.title.includes('제임스'))) {
-            return { ...item, multiCount: true };
+            const fixedDays = !data.catalog.jamesMonWedFixed ? [1, 3] : item.days;
+            const fixedReward = !data.catalog.jamesMonWedFixed ? 100 : item.reward;
+            return { ...item, days: fixedDays, reward: fixedReward, multiCount: true };
           }
           return item;
         });
       });
+      data.catalog.jamesMonWedFixed = true;
       if (!Array.isArray(data.catalog.yunaMathOptions) || data.catalog.yunaMathOptions.length === 0) {
         data.catalog.yunaMathOptions = deepClone(DEFAULT_YUNA_MATH_OPTIONS);
       }
@@ -814,6 +815,17 @@
       }
       if (!Array.isArray(data.catalog.bonusMissions) || data.catalog.bonusMissions.length === 0) {
         data.catalog.bonusMissions = deepClone(BONUS_MISSION_OPTIONS);
+      } else {
+        const defaultBonusMap = Object.fromEntries(BONUS_MISSION_OPTIONS.map((x) => [x.id, x]));
+        data.catalog.bonusMissions = data.catalog.bonusMissions.map((item) => {
+          const def = defaultBonusMap[item.id];
+          if (!def) return item;
+          return {
+            ...item,
+            svgKey: item.svgKey || def.svgKey,
+            emoji: item.emoji || def.emoji
+          };
+        });
       }
       if (!data.catalog.bonusUnitPrice) data.catalog.bonusUnitPrice = 200;
       if (!Array.isArray(data.catalog.vouchers) || data.catalog.vouchers.length === 0) {
@@ -872,6 +884,30 @@
       if (!rec.choreCounts) rec.choreCounts = {};
       if (!rec.bonusCounts) rec.bonusCounts = {};
       return rec;
+    }
+
+    function renderBonusIconHtml(item, sizeClass = 'w-10 h-10') {
+      const key = item.svgKey || '';
+      const svgs = {
+        rods: `<svg viewBox="0 0 36 36" class="w-6 h-6"><rect x="6" y="7" width="10" height="4" rx="1.5" fill="#ef4444"/><rect x="6" y="13" width="16" height="4" rx="1.5" fill="#f59e0b"/><rect x="6" y="19" width="22" height="4" rx="1.5" fill="#10b981"/><rect x="6" y="25" width="26" height="4" rx="1.5" fill="#3b82f6"/></svg>`,
+        magnet: `<svg viewBox="0 0 36 36" class="w-6 h-6"><polygon points="18,7 29,27 7,27" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="7" r="2.5" fill="#f43f5e"/><circle cx="29" cy="27" r="2.5" fill="#f59e0b"/><circle cx="7" cy="27" r="2.5" fill="#10b981"/></svg>`,
+        rolls: `<svg viewBox="0 0 36 36" class="w-6 h-6"><rect x="8" y="8" width="20" height="5" rx="2.5" fill="#38bdf8"/><rect x="8" y="15.5" width="20" height="5" rx="2.5" fill="#34d399"/><rect x="8" y="23" width="20" height="5" rx="2.5" fill="#fbbf24"/></svg>`,
+        worksheet: `<svg viewBox="0 0 36 36" class="w-6 h-6"><rect x="9" y="6" width="18" height="24" rx="3" fill="#fff" stroke="#64748b" stroke-width="2"/><line x1="13" y1="13" x2="23" y2="13" stroke="#94a3b8" stroke-width="2"/><line x1="13" y1="18" x2="20" y2="18" stroke="#94a3b8" stroke-width="2"/><path d="M21 24l5-5 2 2-5 5-3 1z" fill="#f97316"/></svg>`,
+        visualmath: `<svg viewBox="0 0 36 36" class="w-6 h-6"><rect x="8" y="20" width="4" height="9" rx="1" fill="#6366f1"/><rect x="14" y="15" width="4" height="14" rx="1" fill="#0ea5e9"/><rect x="20" y="10" width="4" height="19" rx="1" fill="#10b981"/><rect x="26" y="7" width="4" height="22" rx="1" fill="#f59e0b"/></svg>`,
+        montessori: `<svg viewBox="0 0 36 36" class="w-6 h-6"><rect x="7" y="9" width="22" height="18" rx="3" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/><circle cx="14" cy="18" r="3" fill="#ef4444"/><circle cx="22" cy="18" r="3" fill="#3b82f6"/></svg>`,
+        poly_slice: `<svg viewBox="0 0 36 36" class="w-6 h-6"><polygon points="18,6 28,12 28,24 18,30 8,24 8,12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><line x1="8" y1="18" x2="28" y2="18" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="2.5,2"/></svg>`,
+        finland: `<span class="text-xl leading-none">🇫🇮</span>`,
+        handwriting: `<svg viewBox="0 0 36 36" class="w-6 h-6"><circle cx="18" cy="18" r="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/><polygon points="18,10 21,18 18,26 15,18" fill="#ef4444"/></svg>`,
+        fraction: `<svg viewBox="0 0 36 36" class="w-6 h-6"><circle cx="18" cy="18" r="10" fill="#fde047" stroke="#eab308" stroke-width="2"/><path d="M18 18 L18 8 A10 10 0 0 1 28 18 Z" fill="#f43f5e"/><line x1="18" y1="8" x2="18" y2="28" stroke="#eab308" stroke-width="1.5"/><line x1="8" y1="18" x2="28" y2="18" stroke="#eab308" stroke-width="1.5"/></svg>`,
+        ho_box: `<svg viewBox="0 0 36 36" class="w-6 h-6"><rect x="7" y="7" width="22" height="22" rx="5" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/><text x="18" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#7e22ce">Ho</text></svg>`,
+        skeletal: `<svg viewBox="0 0 36 36" class="w-6 h-6"><rect x="9" y="9" width="18" height="18" fill="none" stroke="#0d9488" stroke-width="2.5"/><circle cx="9" cy="9" r="2.5" fill="#0d9488"/><circle cx="27" cy="9" r="2.5" fill="#0d9488"/><circle cx="9" cy="27" r="2.5" fill="#0d9488"/><circle cx="27" cy="27" r="2.5" fill="#0d9488"/></svg>`,
+        geostix: `<svg viewBox="0 0 36 36" class="w-6 h-6"><line x1="18" y1="8" x2="28" y2="26" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><line x1="28" y1="26" x2="8" y2="26" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/><line x1="8" y1="26" x2="18" y2="8" stroke="#eab308" stroke-width="3" stroke-linecap="round"/></svg>`,
+        reflection: `<svg viewBox="0 0 36 36" class="w-6 h-6"><circle cx="14" cy="14" r="4" fill="#22c55e"/><circle cx="22" cy="14" r="4" fill="#22c55e"/><circle cx="14" cy="22" r="4" fill="#22c55e"/><circle cx="22" cy="22" r="4" fill="#22c55e"/></svg>`,
+        lab_flask: `<svg viewBox="0 0 36 36" class="w-6 h-6"><polygon points="18,8 29,27 7,27" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+        piano: `<svg viewBox="0 0 36 36" class="w-6 h-6"><rect x="7" y="9" width="22" height="18" rx="3" fill="#fff" stroke="#334155" stroke-width="2"/><line x1="14" y1="9" x2="14" y2="27" stroke="#334155" stroke-width="1.5"/><line x1="22" y1="9" x2="22" y2="27" stroke="#334155" stroke-width="1.5"/><rect x="12" y="9" width="4" height="10" fill="#1e293b"/><rect x="20" y="9" width="4" height="10" fill="#1e293b"/></svg>`
+      };
+      const inner = svgs[key] || `<span class="text-xl leading-none">${escapeHtml(item.emoji || '🎯')}</span>`;
+      return `<div class="${sizeClass} rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">${inner}</div>`;
     }
 
     function getBasicItemsForKidAndDate(kidId, dateKey) {
@@ -1328,39 +1364,6 @@
         if (Number(rec.choreCounts[item.id] || 0) > 0) choreDoneCount++;
       });
 
-      const choresHtml = appData.catalog.chores.map((item) => {
-        const cnt = Number(rec.choreCounts[item.id] || 0);
-        if (item.multi) {
-          return `
-            <div class="rounded-2xl border ${cnt > 0 ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="text-lg">${escapeHtml(item.emoji)}</span>
-                <div class="min-w-0">
-                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(item.title)}</div>
-                  <div class="text-[11px] font-bold text-emerald-700">+${formatWon(item.reward)} / 회</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="adjustChoreCount('${item.id}', -1)" class="btn-press w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 cursor-pointer">-</button>
-                <span class="w-6 text-center text-xs font-extrabold ${cnt > 0 ? 'text-emerald-700' : 'text-slate-500'}">${cnt}</span>
-                <button type="button" onclick="adjustChoreCount('${item.id}', 1)" class="btn-press w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 font-extrabold text-white cursor-pointer">+</button>
-              </div>
-            </div>
-          `;
-        }
-        const checked = cnt > 0;
-        return `
-          <button type="button" onclick="toggleChoreSingle('${item.id}')" class="btn-press w-full text-left rounded-2xl border ${checked ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3 flex items-center justify-between gap-2 cursor-pointer">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="check-square ${checked ? 'checked-green' : ''}">${checked ? '✓' : ''}</span>
-              <span class="text-lg">${escapeHtml(item.emoji)}</span>
-              <span class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(item.title)}</span>
-            </div>
-            <span class="text-xs font-extrabold ${checked ? 'text-emerald-700' : 'text-slate-400'} shrink-0">+${formatWon(item.reward)}</span>
-          </button>
-        `;
-      }).join('');
-
       let bonusDoneCount = 0;
       appData.catalog.bonusMissions.forEach((item) => {
         if (Number(rec.bonusCounts[item.id] || 0) > 0) bonusDoneCount++;
@@ -1465,7 +1468,7 @@
                 <span class="text-xs font-extrabold text-teal-600">+${formatWon(bonusUnit)}</span>
               </div>
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(item.emoji)}</div>
+                ${renderBonusIconHtml(item, 'w-10 h-10')}
                 <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(cleanTitle)}</div>
               </div>
               <div class="flex items-center justify-between pt-1">
@@ -2819,6 +2822,14 @@
       `;
     }
 
+    function toggleTreasureBasicItem(dateKey, itemId) {
+      playClickSound('tap');
+      const rec = getDayRecord(currentKid, dateKey);
+      rec.basicDone[itemId] = !rec.basicDone[itemId];
+      saveAppData();
+      renderTreasureSection();
+    }
+
     function toggleTreasureChoreSingle(dateKey, itemId) {
       playClickSound('tap');
       const rec = getDayRecord(currentKid, dateKey);
@@ -2872,8 +2883,9 @@
       rec.saved = true;
       rec.savedTotal = breakdown.grandTotal;
       rec.savedAt = Date.now();
-      kid.balance = Number(kid.balance || 0) + diff;
+      kid.balance = Math.max(0, Number(kid.balance || 0) + diff);
 
+      const nowTime = new Date().toTimeString().slice(0, 5);
       kid.history = kid.history.filter((h) => !(h.dateKey === dateKey && h.source === 'daily_study'));
       if (breakdown.grandTotal > 0) {
         const allLines = [
@@ -2882,29 +2894,24 @@
           ...breakdown.choreLines,
           ...breakdown.bonusLines
         ];
-        kid.history.unshift({
-          id: `study_${dateKey}_${Date.now()}`,
+        const newStudyItems = allLines.map((line, idx) => ({
+          id: `study_${dateKey}_${idx}_${Date.now()}`,
           dateKey,
-          timeStr: new Date().toTimeString().slice(0, 5),
+          timeStr: nowTime,
           source: 'daily_study',
+          category: line.category || '기본 학습',
           type: 'earn',
-          title: '학습 & 미션 정산',
-          detail: allLines.map((l) => `${l.title} (+${l.amount}원)`).join(', '),
-          amount: breakdown.grandTotal
-        });
+          title: line.title,
+          detail: '',
+          amount: Number(line.amount || 0)
+        }));
+        kid.history = [...newStudyItems.reverse(), ...kid.history];
       }
 
       playClickSound('save');
       saveAppData();
       renderAll();
       showToast(`${kid.name} (${dateKey}) ${formatWon(breakdown.grandTotal)} 저장 확정!`);
-    }
-
-    function setTreasureKid(kidId) {
-      playClickSound('tap');
-      treasureKidId = kidId;
-      currentKid = kidId;
-      renderAll();
     }
 
     function changeTreasureMonth(delta) {
@@ -2917,22 +2924,6 @@
     function selectTreasureDate(dateKey) {
       playClickSound('tap');
       treasureSelectedDateKey = treasureSelectedDateKey === dateKey ? null : dateKey;
-      renderTreasureSection();
-    }
-
-    function changeTreasureMonth(delta) {
-      playClickSound('tap');
-      treasureMonthOffset += delta;
-      const d = new Date();
-      d.setDate(1);
-      d.setMonth(d.getMonth() + treasureMonthOffset);
-      treasureSelectedDateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-      renderTreasureSection();
-    }
-
-    function selectTreasureDate(dateKey) {
-      playClickSound('tap');
-      treasureSelectedDateKey = dateKey;
       renderTreasureSection();
     }
 
@@ -2951,7 +2942,7 @@
         const todayKey = getTodayKey();
         const rec = getDayRecord(currentKid, todayKey);
         if (rec.saved && rec.savedTotal) {
-          kid.balance = Number(kid.balance || 0) - Number(rec.savedTotal || 0);
+          kid.balance = Math.max(0, Number(kid.balance || 0) - Number(rec.savedTotal || 0));
         }
         kid.days[todayKey] = createEmptyDayRecord();
         kid.history = kid.history.filter((h) => !(h.dateKey === todayKey && h.source === 'daily_study'));
@@ -3048,74 +3039,41 @@
       renderSimpleDraftList('yuna_math', 'settingsYunaMathList', settingsDraft.yunaMathOptions, true);
       renderSimpleDraftList('english', 'settingsEnglishList', settingsDraft.englishItems, true);
       renderSimpleDraftList('chores', 'settingsChoresList', settingsDraft.chores, true);
-      renderSimpleDraftList('bonus', 'settingsBonusList', settingsDraft.bonusMissions, false);
-    }
-
-    function updateSettingsDraftField(groupKey, idx, field, val) {
-      if (!settingsDraft || !settingsDraft[groupKey] || !settingsDraft[groupKey][idx]) return;
-      settingsDraft[groupKey][idx][field] = val;
-      if (field === 'emoji') {
-        renderParentSettingsLists();
-      }
-    }
-
-    function toggleSettingsItemDay(groupKey, idx, dayIdx) {
-      const item = settingsDraft[groupKey][idx];
-      if (!Array.isArray(item.days)) item.days = [0, 1, 2, 3, 4, 5, 6];
-      if (item.days.includes(dayIdx)) {
-        item.days = item.days.filter(d => d !== dayIdx);
-      } else {
-        item.days.push(dayIdx);
-        item.days.sort();
-      }
-      renderParentSettingsLists();
+      renderSimpleDraftList('bonus', 'settingsBonusList', settingsDraft.bonusMissions, false, true);
     }
 
     function addSettingsItem(groupKey) {
+      const list = getDraftListByGroup(groupKey);
       const id = `${groupKey}_${Date.now()}`;
       if (groupKey === 'basic_yohan' || groupKey === 'basic_yuna') {
-        settingsDraft[groupKey].push({ id, emoji: '📘', title: '새 기본 학습', reward: 100, days: [1, 2, 3, 4, 5] });
+        list.push({ id, emoji: '📘', title: '새 기본 학습', reward: 100, days: [1, 2, 3, 4, 5], multiCount: false });
       } else if (groupKey === 'yuna_math') {
-        settingsDraft[groupKey].push({ id, emoji: '🔢', title: '새 수학 활동', reward: 100 });
+        list.push({ id, emoji: '🔢', title: '새 수학 활동', reward: 100 });
       } else if (groupKey === 'english') {
-        settingsDraft[groupKey].push({ id, emoji: '🎧', title: '새 영어 활동', reward: 150, unitLabel: '회' });
+        list.push({ id, emoji: '🎧', title: '새 영어 활동', reward: 150, unitLabel: '회' });
       } else if (groupKey === 'chores') {
-        const num = settingsDraft[groupKey].length + 1;
-        settingsDraft[groupKey].push({ id, num, emoji: '🧹', title: '새 집안일 미션', reward: 100, multi: false });
+        const num = list.length + 1;
+        list.push({ id, num, emoji: '🧹', title: '새 집안일 미션', reward: 100, multi: false });
       } else if (groupKey === 'bonus') {
-        const num = settingsDraft[groupKey].length + 1;
-        settingsDraft[groupKey].push({ id, num, emoji: '🎯', title: `${num}. 새 오늘의 미션` });
+        const num = list.length + 1;
+        list.push({ id, num, emoji: '🎯', title: `${num}. 새 오늘의 미션` });
       }
       renderParentSettingsLists();
     }
 
     function removeSettingsItem(groupKey, idx) {
-      settingsDraft[groupKey].splice(idx, 1);
+      const list = getDraftListByGroup(groupKey);
+      list.splice(idx, 1);
       renderParentSettingsLists();
     }
 
-    function openEmojiPickerFor(groupKey, idx) {
-      emojiPickerTarget = { groupKey, idx };
-      document.getElementById('emojiPaletteGrid').innerHTML = EMOJI_PALETTE.map(em => `
-        <button type="button" onclick="pickEmojiFromPalette('${em}')" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-xl flex items-center justify-center cursor-pointer">${em}</button>
-      `).join('');
-      document.getElementById('emojiPickerPopover').classList.remove('hidden');
-    }
-
-    function pickEmojiFromPalette(em) {
-      if (emojiPickerTarget) {
-        updateSettingsDraftField(emojiPickerTarget.groupKey, emojiPickerTarget.idx, 'emoji', em);
-      }
-      closeModal('emojiPickerPopover');
-    }
-
     function saveParentSettings() {
-      appData.catalog.basicYohan = deepClone(settingsDraft.basic_yohan);
-      appData.catalog.basicYuna = deepClone(settingsDraft.basic_yuna);
-      appData.catalog.yunaMathOptions = deepClone(settingsDraft.yuna_math);
-      appData.catalog.englishItems = deepClone(settingsDraft.english);
+      appData.catalog.basicYohan = deepClone(settingsDraft.basicYohan);
+      appData.catalog.basicYuna = deepClone(settingsDraft.basicYuna);
+      appData.catalog.yunaMathOptions = deepClone(settingsDraft.yunaMathOptions);
+      appData.catalog.englishItems = deepClone(settingsDraft.englishItems);
       appData.catalog.chores = deepClone(settingsDraft.chores);
-      appData.catalog.bonusMissions = deepClone(settingsDraft.bonus);
+      appData.catalog.bonusMissions = deepClone(settingsDraft.bonusMissions);
       appData.catalog.bonusUnitPrice = Math.max(50, Number(document.getElementById('settingBonusUnitPrice').value || 200));
 
       const pins = loadPins();
@@ -3132,12 +3090,12 @@
 
     function resetCatalogDefaults() {
       settingsDraft = {
-        basic_yohan: deepClone(DEFAULT_BASIC_YOHAN),
-        basic_yuna: deepClone(DEFAULT_BASIC_YUNA),
-        yuna_math: deepClone(DEFAULT_YUNA_MATH_OPTIONS),
-        english: deepClone(DEFAULT_ENGLISH_ITEMS),
+        basicYohan: deepClone(DEFAULT_BASIC_YOHAN),
+        basicYuna: deepClone(DEFAULT_BASIC_YUNA),
+        yunaMathOptions: deepClone(DEFAULT_YUNA_MATH_OPTIONS),
+        englishItems: deepClone(DEFAULT_ENGLISH_ITEMS),
         chores: deepClone(HOUSE_CHORES_OPTIONS),
-        bonus: deepClone(BONUS_MISSION_OPTIONS)
+        bonusMissions: deepClone(BONUS_MISSION_OPTIONS)
       };
       document.getElementById('settingBonusUnitPrice').value = 200;
       renderParentSettingsLists();
@@ -3152,29 +3110,45 @@
           const active = days.includes(dIdx);
           return `<button type="button" onclick="toggleSettingsDay('${groupKey}', ${idx}, ${dIdx})" class="w-7 h-7 rounded-lg text-[11px] font-extrabold cursor-pointer ${active ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-400'}">${lbl}</button>`;
         }).join('');
+        const isMulti = !!item.multiCount;
+        const isMathPicker = !!item.isMathPicker;
+        const modeBadgeHtml = isMathPicker
+          ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">수학 골라하기(다회)</span>`
+          : `<button type="button" onclick="toggleSettingsMultiCount('${groupKey}', ${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer transition-colors ${isMulti ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}">${isMulti ? '🔢 횟수당 (×N)' : '☑️ 1회 체크'}</button>`;
         return `
           <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="openEmojiPicker('${groupKey}', ${idx})" title="터치해서 이모티콘 고르기" class="w-11 h-11 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 flex items-center justify-center text-xl shrink-0 cursor-pointer">${escapeHtml(item.emoji)}</button>
               <input type="text" value="${escapeHtml(item.emoji)}" oninput="updateDraftField('${groupKey}', ${idx}, 'emoji', this.value)" class="w-14 text-center py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold" />
               <input type="text" value="${escapeHtml(item.title)}" oninput="updateDraftField('${groupKey}', ${idx}, 'title', this.value)" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold" />
-              <input type="number" step="50" value="${Number(item.reward || 100)}" oninput="updateDraftField('${groupKey}', ${idx}, 'reward', Number(this.value))" class="w-24 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-right" />
+              <div class="flex items-center gap-1">
+                <input type="number" step="50" value="${Number(item.reward || 100)}" oninput="updateDraftField('${groupKey}', ${idx}, 'reward', Number(this.value))" class="w-20 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-right" />
+                <span class="text-[11px] font-bold text-slate-500">${isMulti || isMathPicker ? '원/회' : '원'}</span>
+              </div>
               <button type="button" onclick="removeSettingsItem('${groupKey}', ${idx})" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">삭제</button>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 pl-1">
-              <span class="text-[11px] font-bold text-slate-400 mr-1">표시 요일:</span>
-              ${dayBtns}
+            <div class="flex flex-wrap items-center justify-between gap-2 pl-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-400 mr-1">표시 요일:</span>
+                ${dayBtns}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-400">계산 방식:</span>
+                ${modeBadgeHtml}
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function renderSimpleDraftList(groupKey, containerId, list, hasReward) {
+    function renderSimpleDraftList(groupKey, containerId, list, hasReward, useBonusSvg = false) {
       const container = document.getElementById(containerId);
       container.innerHTML = list.map((item, idx) => `
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openEmojiPicker('${groupKey}', ${idx})" title="터치해서 이모티콘 고르기" class="w-11 h-11 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 flex items-center justify-center text-xl shrink-0 cursor-pointer">${escapeHtml(item.emoji)}</button>
+          <button type="button" onclick="openEmojiPicker('${groupKey}', ${idx})" title="터치해서 이모티콘 고르기" class="w-11 h-11 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 flex items-center justify-center text-xl shrink-0 cursor-pointer">
+            ${useBonusSvg && item.svgKey ? renderBonusIconHtml(item, 'w-9 h-9') : escapeHtml(item.emoji)}
+          </button>
           <input type="text" value="${escapeHtml(item.emoji)}" oninput="updateDraftField('${groupKey}', ${idx}, 'emoji', this.value)" class="w-14 text-center py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold" />
           <input type="text" value="${escapeHtml(item.title)}" oninput="updateDraftField('${groupKey}', ${idx}, 'title', this.value)" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold" />
           ${hasReward ? `<input type="number" step="50" value="${Number(item.reward || 100)}" oninput="updateDraftField('${groupKey}', ${idx}, 'reward', Number(this.value))" class="w-24 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-right" />` : ''}
@@ -3204,9 +3178,16 @@
       renderParentSettingsLists();
     }
 
-    function updateDraftField(groupKey, idx, field, val) {
+    function toggleSettingsMultiCount(groupKey, idx) {
       const list = getDraftListByGroup(groupKey);
       if (!list[idx]) return;
+      list[idx].multiCount = !list[idx].multiCount;
+      renderParentSettingsLists();
+    }
+
+    function updateDraftField(groupKey, idx, field, val) {
+      const list = getDraftListByGroup(groupKey);
+      if (!list || !list[idx]) return;
       list[idx][field] = val;
       if (field === 'emoji') {
         renderParentSettingsLists();
